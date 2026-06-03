@@ -1,0 +1,457 @@
+<section class="module" id="module-6">
+  <div class="module-content">
+
+    <!-- Screen 1: The Swiss Army Knife -->
+    <div class="screen" id="module6-screen1">
+      <div class="screen-inner">
+        <div class="module-tag" style="background: #2A7B9B">Module 6</div>
+        <h2 class="screen-headline">15+ Tools, One Shared Foundation</h2>
+
+        <p class="screen-intro">
+          Most people think of LLVM as "the Clang compiler." But the monorepo ships 15+ tools that share its infrastructure: a linker that links 10x faster than <code>ld</code>, sanitizers that catch memory bugs at runtime, a static analyzer, and <span class="term" data-tip="Multi-Level Intermediate Representation — a framework for building domain-specific IRs (called dialects) that can interoperate and progressively lower into each other. Powers ML compilers like TensorFlow XLA, IREE, and Triton.">MLIR</span> — the emerging framework powering AI compilers.
+          Think of LLVM as a Swiss Army knife: the main blade (the core optimizer and IR) is what most people reach for, but the same handle holds a dozen specialized tools that all share the same metal.
+        </p>
+
+        <div class="icon-list">
+          <div class="icon-list-item">
+            <span class="icon-list-emoji">🛡️</span>
+            <div class="icon-list-body">
+              <strong><span class="term" data-tip="ASan — a memory error detector. Instruments every memory access at compile time and detects use-after-free, buffer overflows, stack overflows, and global overflows at runtime with full stack traces.">AddressSanitizer (ASan)</span></strong>
+              — Catches memory bugs at runtime: <span class="term" data-tip="A memory bug where code accesses memory after it has been freed (returned to the allocator). The freed memory may have been reused for something else, causing silent data corruption or crashes.">use-after-free</span>, buffer overflow, stack overflow.
+            </div>
+          </div>
+          <div class="icon-list-item">
+            <span class="icon-list-emoji">🔍</span>
+            <div class="icon-list-body">
+              <strong>clang-tidy</strong>
+              — Static linter: enforces C++ coding rules using the Clang AST. Understands templates and macros because it uses the real parser.
+            </div>
+          </div>
+          <div class="icon-list-item">
+            <span class="icon-list-emoji">💬</span>
+            <div class="icon-list-body">
+              <strong>clangd</strong>
+              — Language server: powers "go to definition" and autocomplete in VS Code and JetBrains IDEs.
+            </div>
+          </div>
+          <div class="icon-list-item">
+            <span class="icon-list-emoji">🎨</span>
+            <div class="icon-list-body">
+              <strong>clang-format</strong>
+              — Auto-formats C++, Java, and JSON code. Understands templates and macros because it uses Clang's lexer, not a regex.
+            </div>
+          </div>
+          <div class="icon-list-item">
+            <span class="icon-list-emoji">🔗</span>
+            <div class="icon-list-body">
+              <strong><span class="term" data-tip="LLVM's linker. Replaces GNU ld, Gold, and Apple ld. Supports ELF (Linux), MachO (macOS/iOS), COFF (Windows), and Wasm. Links large projects 5-10x faster than GNU ld by parallelizing the linking phases.">LLD</span></strong>
+              — The fast <span class="term" data-tip="A tool that combines multiple compiled object files (.o files) into a single executable or library. It resolves references between files (like when one .o calls a function defined in another .o) and assigns final memory addresses.">linker</span>. Links Chromium 5–10x faster than GNU <code>ld</code>.
+            </div>
+          </div>
+          <div class="icon-list-item">
+            <span class="icon-list-emoji">🤖</span>
+            <div class="icon-list-body">
+              <strong><span class="term" data-tip="Multi-Level Intermediate Representation — a framework for building domain-specific IRs (called dialects) that can interoperate and progressively lower into each other. Powers ML compilers like TensorFlow XLA, IREE, and Triton.">MLIR</span></strong>
+              — Multi-Level IR framework. The foundation of AI compilers: TensorFlow XLA, IREE, and Triton all build on it.
+            </div>
+          </div>
+        </div>
+
+        <div class="callout callout-insight">
+          <strong>Key insight:</strong> All of these tools share the same foundation: Clang's parser, LLVM's IR, and LLVM's object-file infrastructure. That is why clang-format handles templates correctly — it uses the REAL C++ parser, not a text scanner. Shared infrastructure means shared correctness.
+        </div>
+
+        <div class="screen-nav">
+          <button class="btn btn-primary screen-next-btn" data-target="module6-screen2">Next: AddressSanitizer &rarr;</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Screen 2: ASan Group Chat -->
+    <div class="screen" id="module6-screen2" style="display:none">
+      <div class="screen-inner">
+        <div class="module-tag" style="background: #2A7B9B">Module 6</div>
+        <h2 class="screen-headline">ASan: A Bug Detector Hiding Inside Your Compiler</h2>
+
+        <p class="screen-intro">
+          <span class="term" data-tip="ASan — a memory error detector. Instruments every memory access at compile time and detects use-after-free, buffer overflows, stack overflows, and global overflows at runtime with full stack traces.">ASan</span> is a compile-time and runtime system.
+          At compile time, it adds checks before every memory access; at runtime, it catches the bug and reports it with a full stack trace — including where the memory was allocated and where it was freed.
+        </p>
+
+        <div class="chat-window" id="module6-chat">
+          <div class="chat-messages">
+
+            <div class="chat-message" data-msg="0" data-sender="code" style="display:none">
+              <div class="chat-avatar" style="background: var(--color-actor-1)">C</div>
+              <div class="chat-bubble">
+                <span class="chat-sender" style="color: var(--color-actor-1)">C++ Code</span>
+                <p>I have a memory access: <code>*ptr = value;</code></p>
+              </div>
+            </div>
+
+            <div class="chat-message" data-msg="1" data-sender="pass" style="display:none">
+              <div class="chat-avatar" style="background: var(--color-actor-2)">AP</div>
+              <div class="chat-bubble">
+                <span class="chat-sender" style="color: var(--color-actor-2)">ASan Compiler Pass</span>
+                <p>Instrumenting! I inserted a check before your access: <code>__asan_store4(ptr); *ptr = value;</code> — the check runs before every write.</p>
+              </div>
+            </div>
+
+            <div class="chat-message" data-msg="2" data-sender="runtime" style="display:none">
+              <div class="chat-avatar" style="background: var(--color-actor-3)">AR</div>
+              <div class="chat-bubble">
+                <span class="chat-sender" style="color: var(--color-actor-3)">ASan Runtime</span>
+                <p>Checking ptr... looking up <span class="term" data-tip="A memory region used by ASan to track the state of every byte of real memory. Each byte of shadow memory describes 8 bytes of real memory: is it valid, freed, poisoned? This map is consulted on every memory access.">shadow memory</span> for this address...</p>
+              </div>
+            </div>
+
+            <div class="chat-message" data-msg="3" data-sender="shadow" style="display:none">
+              <div class="chat-avatar" style="background: var(--color-actor-4)">SM</div>
+              <div class="chat-bubble">
+                <span class="chat-sender" style="color: var(--color-actor-4)">Shadow Memory</span>
+                <p>Shadow byte at ptr+offset is <code>0xFD</code> — that means: heap memory that was already freed. This is a <span class="term" data-tip="A memory bug where code accesses memory after it has been freed (returned to the allocator). The freed memory may have been reused for something else, causing silent data corruption or crashes.">use-after-free</span>!</p>
+              </div>
+            </div>
+
+            <div class="chat-message" data-msg="4" data-sender="runtime" style="display:none">
+              <div class="chat-avatar" style="background: var(--color-actor-3)">AR</div>
+              <div class="chat-bubble">
+                <span class="chat-sender" style="color: var(--color-actor-3)">ASan Runtime</span>
+                <p>ERROR: heap-use-after-free. Stack trace: <code>main.cpp:42 → process_data → write_result</code>. Here is the allocation site and the free site too.</p>
+              </div>
+            </div>
+
+            <div class="chat-message" data-msg="5" data-sender="code" style="display:none">
+              <div class="chat-avatar" style="background: var(--color-actor-1)">C</div>
+              <div class="chat-bubble">
+                <span class="chat-sender" style="color: var(--color-actor-1)">C++ Code</span>
+                <p>Without ASan, this would have been a silent memory corruption bug. ASan found it instantly.</p>
+              </div>
+            </div>
+
+          </div>
+          <div class="chat-typing" style="display:none">
+            <div class="chat-avatar" id="module6-chat-typing-avatar">?</div>
+            <div class="chat-typing-dots">
+              <span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span>
+            </div>
+          </div>
+          <div class="chat-controls">
+            <button class="btn chat-next-btn">Next Message</button>
+            <button class="btn chat-all-btn">Play All</button>
+            <button class="btn chat-reset-btn">Replay</button>
+            <span class="chat-progress"></span>
+          </div>
+        </div>
+
+        <div class="screen-nav">
+          <button class="btn btn-secondary screen-back-btn" data-target="module6-screen1">&larr; Back</button>
+          <button class="btn btn-primary screen-next-btn" data-target="module6-screen3">Next: ASan Instrumentation &rarr;</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Screen 3: ASan Code↔English -->
+    <div class="screen" id="module6-screen3" style="display:none">
+      <div class="screen-inner">
+        <div class="module-tag" style="background: #2A7B9B">Module 6</div>
+        <h2 class="screen-headline">What ASan Adds to Your Code</h2>
+
+        <p class="screen-intro">
+          At compile time, the ASan pass walks every memory load and store in the LLVM IR and inserts a call to the runtime checker immediately before it.
+          The runtime checks a compact <span class="term" data-tip="A memory region used by ASan to track the state of every byte of real memory. Each byte of shadow memory describes 8 bytes of real memory: is it valid, freed, poisoned? This map is consulted on every memory access.">shadow memory</span> map to decide if the access is safe.
+        </p>
+
+        <div class="translation-block animate-in">
+          <div class="translation-code">
+            <span class="translation-label">CODE</span>
+            <pre><code><span class="code-line"><span class="code-comment">// BEFORE ASan instrumentation:</span></span>
+<span class="code-line">*ptr = value;</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-comment">// AFTER ASan instrumentation (what the compiler inserts):</span></span>
+<span class="code-line"><span class="code-function">__asan_store4</span>(ptr);  <span class="code-comment">// check shadow memory</span></span>
+<span class="code-line">*ptr = value;         <span class="code-comment">// original store (only reached if check passes)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-comment">// How shadow memory works:</span></span>
+<span class="code-line"><span class="code-comment">// Every 8 bytes of real memory → 1 byte of shadow memory</span></span>
+<span class="code-line"><span class="code-comment">// Shadow byte == 0:    safe to access</span></span>
+<span class="code-line"><span class="code-comment">// Shadow byte == 0xFA: heap left redzone (buffer overflow territory)</span></span>
+<span class="code-line"><span class="code-comment">// Shadow byte == 0xFD: freed heap memory (use-after-free territory)</span></span>
+<span class="code-line"><span class="code-comment">// Shadow byte == 0xF1: stack left redzone</span></span>
+</code></pre>
+          </div>
+          <div class="translation-english">
+            <span class="translation-label">PLAIN ENGLISH</span>
+            <div class="translation-lines">
+              <p class="tl"><strong><code>*ptr = value;</code></strong> — Your original code: write a value to the memory address <code>ptr</code> points to.</p>
+              <p class="tl"><strong><code>__asan_store4(ptr);</code></strong> — ASan inserts this check before your store. It looks up the shadow memory byte for <code>ptr</code> and aborts if it indicates the memory is invalid.</p>
+              <p class="tl"><strong><code>Every 8 bytes → 1 shadow byte</code></strong> — ASan uses 1/8th of your address space as a map: each byte describes the safety of 8 bytes of real memory. This overhead is roughly 3% — lightweight enough to use throughout testing.</p>
+              <p class="tl"><strong><code>0xFA / 0xFD / 0xF1</code></strong> — Specific byte values act as poison markers: <code>0xFD</code> means "already freed" — this is how ASan catches <span class="term" data-tip="A memory bug where code accesses memory after it has been freed (returned to the allocator). The freed memory may have been reused for something else, causing silent data corruption or crashes.">use-after-free</span> reliably instead of crashing randomly later.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="callout callout-insight">
+          <strong>AHA!</strong> ASan turns non-deterministic crashes (which happen only sometimes, in production, at 3am) into deterministic crashes (which happen every time, in testing, with full context). That is the key insight: instrument aggressively at test time, ship without instrumentation.
+        </div>
+
+        <div class="screen-nav">
+          <button class="btn btn-secondary screen-back-btn" data-target="module6-screen2">&larr; Back</button>
+          <button class="btn btn-primary screen-next-btn" data-target="module6-screen4">Next: MLIR &rarr;</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Screen 4: MLIR -->
+    <div class="screen" id="module6-screen4" style="display:none">
+      <div class="screen-inner">
+        <div class="module-tag" style="background: #2A7B9B">Module 6</div>
+        <h2 class="screen-headline">MLIR: Why AI Needs Its Own IR</h2>
+
+        <p class="screen-intro">
+          Before <span class="term" data-tip="Multi-Level Intermediate Representation — a framework for building domain-specific IRs (called dialects) that can interoperate and progressively lower into each other. Powers ML compilers like TensorFlow XLA, IREE, and Triton.">MLIR</span>, every ML framework — TensorFlow, PyTorch, Halide, OpenCL — invented its own compiler infrastructure from scratch, duplicating years of work and producing incompatible tools.
+          MLIR is a unified framework where each layer of abstraction is a named <span class="term" data-tip="In MLIR, a named set of operations, types, and attributes that form a domain-specific sub-language. Examples: tensor (ML tensors), linalg (linear algebra loops), llvm (maps to LLVM IR).">dialect</span> that can <span class="term" data-tip="The process of translating a higher-level IR operation into a lower-level one. In MLIR, matmul in the tensor dialect lowers to loops in the linalg dialect, which lowers to LLVM IR.">lower</span> into the next.
+        </p>
+
+        <div class="flow-animation" data-steps='[
+          {"highlight":"flow-actor-1","label":"ML framework emits high-level operations: matmul, conv2d, softmax"},
+          {"highlight":"flow-actor-1","label":"Framework lowers to the tensor dialect in MLIR","packet":true,"from":"actor-1","to":"actor-2"},
+          {"highlight":"flow-actor-2","label":"tensor dialect: high-level ML ops with shape information"},
+          {"highlight":"flow-actor-2","label":"Lowering to linalg dialect: loop-based linear algebra","packet":true,"from":"actor-2","to":"actor-3"},
+          {"highlight":"flow-actor-3","label":"linalg dialect: explicit loops over tensors, amenable to loop optimizations"},
+          {"highlight":"flow-actor-3","label":"Lowering to llvm dialect","packet":true,"from":"actor-3","to":"actor-4"},
+          {"highlight":"flow-actor-4","label":"llvm dialect: direct mapping to LLVM IR constructs"},
+          {"highlight":"flow-actor-4","label":"Backend emits machine code for GPU or CPU","packet":true,"from":"actor-4","to":"actor-5"},
+          {"highlight":"flow-actor-5","label":"Optimized machine code runs on the target hardware"}
+        ]'>
+          <div class="flow-actors">
+            <div class="flow-actor" id="flow-actor-1">
+              <div class="flow-actor-icon">ML</div>
+              <span>ML Framework</span>
+            </div>
+            <div class="flow-actor" id="flow-actor-2">
+              <div class="flow-actor-icon">T</div>
+              <span>tensor dialect</span>
+            </div>
+            <div class="flow-actor" id="flow-actor-3">
+              <div class="flow-actor-icon">LA</div>
+              <span>linalg dialect</span>
+            </div>
+            <div class="flow-actor" id="flow-actor-4">
+              <div class="flow-actor-icon">LL</div>
+              <span>llvm dialect</span>
+            </div>
+            <div class="flow-actor" id="flow-actor-5">
+              <div class="flow-actor-icon">MC</div>
+              <span>Machine Code</span>
+            </div>
+          </div>
+          <div class="flow-packet" id="flow-packet"></div>
+          <div class="flow-step-label" id="flow-label">Click Next Step to trace the MLIR lowering chain</div>
+          <div class="flow-controls">
+            <button class="btn flow-next-btn">Next Step</button>
+            <button class="btn flow-reset-btn">Restart</button>
+            <span class="flow-progress"></span>
+          </div>
+        </div>
+
+        <div class="callout callout-insight">
+          <strong>Dialects interoperate:</strong> You can mix <code>tensor</code> ops and <code>llvm</code> ops in the same MLIR program and lower each independently. This is what makes MLIR powerful for heterogeneous hardware (CPU + GPU + accelerator) — each target can provide its own lowering without touching the others.
+        </div>
+
+        <div class="screen-nav">
+          <button class="btn btn-secondary screen-back-btn" data-target="module6-screen3">&larr; Back</button>
+          <button class="btn btn-primary screen-next-btn" data-target="module6-screen5">Next: LLD + Quiz &rarr;</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Screen 5: LLD + Ecosystem Map + Quiz -->
+    <div class="screen" id="module6-screen5" style="display:none">
+      <div class="screen-inner">
+        <div class="module-tag" style="background: #2A7B9B">Module 6</div>
+        <h2 class="screen-headline">LLD: The Fast Linker</h2>
+
+        <p class="screen-intro">
+          <span class="term" data-tip="LLVM's linker. Replaces GNU ld, Gold, and Apple ld. Supports ELF (Linux), MachO (macOS/iOS), COFF (Windows), and Wasm. Links large projects 5-10x faster than GNU ld by parallelizing the linking phases.">LLD</span> is LLVM's linker, replacing GNU <code>ld</code>.
+          It links Chromium in roughly 1 minute instead of 8+ minutes because it parallelizes the symbol resolution and <span class="term" data-tip="The process of patching placeholder addresses in compiled code with real addresses, done by the linker when it knows the final layout of the binary.">relocation</span> phases that GNU <code>ld</code> does serially.
+        </p>
+
+        <div class="step-cards">
+          <div class="step-card">
+            <div class="step-card-number" style="background: #2A7B9B">1</div>
+            <div class="step-card-body">
+              <h4 class="step-card-title">Symbol Resolution</h4>
+              <p class="step-card-desc">LLD reads all <code>.o</code> files and builds a global symbol table. Who defines <code>malloc</code>? Who calls <code>malloc</code>? Connect the callers to the definition. LLD does this in parallel across all input files.</p>
+            </div>
+          </div>
+          <div class="step-card">
+            <div class="step-card-number" style="background: #2A7B9B">2</div>
+            <div class="step-card-body">
+              <h4 class="step-card-title">Relocation</h4>
+              <p class="step-card-desc">Patch addresses: every <code>call malloc</code> is a placeholder address in the <code>.o</code> file. LLD fills in the real address now that it knows where everything lives. GNU <code>ld</code> does this serially; LLD parallelizes it.</p>
+            </div>
+          </div>
+          <div class="step-card">
+            <div class="step-card-number" style="background: #2A7B9B">3</div>
+            <div class="step-card-body">
+              <h4 class="step-card-title">Section Layout</h4>
+              <p class="step-card-desc">Arrange all code and data into the final binary: <code>.text</code>, <code>.data</code>, <code>.rodata</code>, <code>.bss</code>. Write the <span class="term" data-tip="Executable and Linkable Format — the binary file format used on Linux and most Unix systems for executables, object files, and shared libraries.">ELF</span>/MachO/PE header and produce the executable.</p>
+            </div>
+          </div>
+        </div>
+
+        <h3 class="section-subheading">Ecosystem Quick Reference</h3>
+
+        <div class="pattern-cards">
+          <div class="pattern-card" style="border-top: 3px solid var(--color-actor-1)">
+            <div class="pattern-icon" style="background: var(--color-actor-1)">🛡️</div>
+            <h4 class="pattern-title">ASan</h4>
+            <p class="pattern-desc">Memory bug detector.<br>Enable: <code>-fsanitize=address</code></p>
+          </div>
+          <div class="pattern-card" style="border-top: 3px solid var(--color-actor-2)">
+            <div class="pattern-icon" style="background: var(--color-actor-2)">🧵</div>
+            <h4 class="pattern-title">TSan</h4>
+            <p class="pattern-desc">Thread <span class="term" data-tip="A sanitizer is a compile-time tool that adds runtime checks to your program to detect bugs like memory errors, data races, or use of uninitialized values. Sanitizers are enabled with -fsanitize=... flags and are typically used in testing, not production.">sanitizer</span>: data races.<br>Enable: <code>-fsanitize=thread</code></p>
+          </div>
+          <div class="pattern-card" style="border-top: 3px solid var(--color-actor-3)">
+            <div class="pattern-icon" style="background: var(--color-actor-3)">💾</div>
+            <h4 class="pattern-title">MSan</h4>
+            <p class="pattern-desc">Uninitialized memory reads.<br>Enable: <code>-fsanitize=memory</code></p>
+          </div>
+          <div class="pattern-card" style="border-top: 3px solid var(--color-actor-4)">
+            <div class="pattern-icon" style="background: var(--color-actor-4)">🔍</div>
+            <h4 class="pattern-title">clang-tidy</h4>
+            <p class="pattern-desc">Linter.<br>Run: <code>clang-tidy file.cpp -- -std=c++17</code></p>
+          </div>
+          <div class="pattern-card" style="border-top: 3px solid var(--color-actor-5)">
+            <div class="pattern-icon" style="background: var(--color-actor-5)">🎨</div>
+            <h4 class="pattern-title">clang-format</h4>
+            <p class="pattern-desc">Formatter.<br>Run: <code>clang-format -i file.cpp</code></p>
+          </div>
+          <div class="pattern-card" style="border-top: 3px solid #2A7B9B">
+            <div class="pattern-icon" style="background: #2A7B9B">🔗</div>
+            <h4 class="pattern-title">LLD</h4>
+            <p class="pattern-desc">Fast linker.<br>Enable: <code>clang -fuse-ld=lld main.cpp</code></p>
+          </div>
+        </div>
+
+        <h3 class="section-subheading">Knowledge Check</h3>
+
+        <div class="quiz" id="quiz-module6">
+
+          <!-- Q1 -->
+          <div class="quiz-question" id="quiz-module6-q1">
+            <p class="quiz-prompt"><strong>Q1 (scenario):</strong> A program crashes with a use-after-free bug, but only in production, never in testing. Which tool catches this in testing, and what does it add at compile time?</p>
+            <div class="quiz-options">
+              <button class="quiz-option" data-correct="false">
+                clang-tidy — static analysis finds the free site
+              </button>
+              <button class="quiz-option" data-correct="true">
+                AddressSanitizer — instruments every memory access at compile time and detects the invalid access deterministically at runtime
+              </button>
+              <button class="quiz-option" data-correct="false">
+                LLD — the linker detects freed memory
+              </button>
+              <button class="quiz-option" data-correct="false">
+                clangd — the language server highlights the bug
+              </button>
+            </div>
+            <div class="quiz-feedback quiz-feedback-correct" style="display:none">
+              Correct! ASan adds checks before every memory load and store, making memory errors deterministic. The bug is caught every time in the test environment, not just sometimes in production.
+            </div>
+            <div class="quiz-feedback quiz-feedback-incorrect" style="display:none">
+              Not quite. ASan (AddressSanitizer) is the right tool here — it instruments every memory access at compile time and uses shadow memory to detect freed memory reliably at runtime.
+            </div>
+          </div>
+
+          <!-- Q2 -->
+          <div class="quiz-question" id="quiz-module6-q2" style="display:none">
+            <p class="quiz-prompt"><strong>Q2 (architecture):</strong> clang-tidy can automatically detect and fix dangerous C++ patterns like raw <code>new</code>/<code>delete</code>. What part of LLVM gives clang-tidy the power to understand C++ accurately?</p>
+            <div class="quiz-options">
+              <button class="quiz-option" data-correct="false">
+                The LLVM IR optimizer
+              </button>
+              <button class="quiz-option" data-correct="false">
+                The linker (LLD)
+              </button>
+              <button class="quiz-option" data-correct="true">
+                The Clang AST — clang-tidy walks the real parsed AST rather than scanning text
+              </button>
+              <button class="quiz-option" data-correct="false">
+                The SelectionDAG in the backend
+              </button>
+            </div>
+            <div class="quiz-feedback quiz-feedback-correct" style="display:none">
+              Correct! clang-tidy uses Clang's RecursiveASTVisitor to match specific AST nodes like <code>NewExpr</code> and <code>DeleteExpr</code>. Because it uses the real parser, it correctly handles templates, macros, and complex expressions that text-based tools miss.
+            </div>
+            <div class="quiz-feedback quiz-feedback-incorrect" style="display:none">
+              Not quite. clang-tidy works at the AST level — it uses Clang's full C++ parser to walk the abstract syntax tree. This is what allows it to correctly handle templates and macros.
+            </div>
+          </div>
+
+          <!-- Q3 -->
+          <div class="quiz-question" id="quiz-module6-q3" style="display:none">
+            <p class="quiz-prompt"><strong>Q3 (tracing):</strong> A PyTorch model uses MLIR for compilation. Trace the path: starting from a high-level <code>matmul</code> operation, what is the FINAL lowering target before machine code?</p>
+            <div class="quiz-options">
+              <button class="quiz-option" data-correct="false">
+                The <code>tensor</code> dialect
+              </button>
+              <button class="quiz-option" data-correct="true">
+                LLVM IR (via the <code>llvm</code> dialect)
+              </button>
+              <button class="quiz-option" data-correct="false">
+                The Clang AST
+              </button>
+              <button class="quiz-option" data-correct="false">
+                WebAssembly directly
+              </button>
+            </div>
+            <div class="quiz-feedback quiz-feedback-correct" style="display:none">
+              Correct! MLIR dialects lower progressively: tensor &rarr; linalg &rarr; affine &rarr; llvm dialect &rarr; LLVM IR &rarr; machine code. The <code>llvm</code> dialect is a 1-to-1 mapping of LLVM IR constructs expressed in MLIR syntax.
+            </div>
+            <div class="quiz-feedback quiz-feedback-incorrect" style="display:none">
+              Not quite. The lowering chain goes: tensor &rarr; linalg &rarr; llvm dialect &rarr; LLVM IR &rarr; machine code. LLVM IR (accessed through the llvm dialect) is the final stop before the backend emits machine code.
+            </div>
+          </div>
+
+          <!-- Q4 -->
+          <div class="quiz-question" id="quiz-module6-q4" style="display:none">
+            <p class="quiz-prompt"><strong>Q4 (debugging):</strong> Linking a large C++ project with GNU <code>ld</code> takes 8 minutes. What is the single most impactful change to speed it up?</p>
+            <div class="quiz-options">
+              <button class="quiz-option" data-correct="false">
+                Use <code>-O3</code> instead of <code>-O2</code> for faster compilation
+              </button>
+              <button class="quiz-option" data-correct="true">
+                Switch to LLD with <code>-fuse-ld=lld</code> — it parallelizes linking and reduces link time by 5–10x
+              </button>
+              <button class="quiz-option" data-correct="false">
+                Add more RAM to the build server
+              </button>
+              <button class="quiz-option" data-correct="false">
+                Use <code>-j8</code> for parallel compilation
+              </button>
+            </div>
+            <div class="quiz-feedback quiz-feedback-correct" style="display:none">
+              Correct! LLD parallelizes symbol resolution and relocation, which GNU <code>ld</code> does serially. The speedup is dramatic for large projects: Chromium link time drops from 8+ minutes to roughly 1 minute.
+            </div>
+            <div class="quiz-feedback quiz-feedback-incorrect" style="display:none">
+              Not quite. <code>-O3</code> and <code>-j8</code> affect compilation, not linking. More RAM helps only if you are memory-constrained. The biggest win is switching to LLD (<code>-fuse-ld=lld</code>), which parallelizes the linking phases GNU <code>ld</code> does serially.
+            </div>
+          </div>
+
+          <div class="quiz-complete" style="display:none">
+            <p>Module 6 complete! You now understand the LLVM ecosystem: ASan for memory bugs, clang-tidy for static analysis, MLIR for AI compilers, and LLD for fast linking. On to the capstone.</p>
+            <button class="btn btn-primary module-next-btn" data-target="module-7">Start Module 7: Interview Prep &rarr;</button>
+          </div>
+
+        </div>
+
+        <div class="screen-nav">
+          <button class="btn btn-secondary screen-back-btn" data-target="module6-screen4">&larr; Back</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>

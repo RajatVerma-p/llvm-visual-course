@@ -1,0 +1,363 @@
+<section class="module" id="module-2">
+  <div class="module-content">
+
+    <!-- ═══════════════════════════════════════════════════════════════════
+         SCREEN 1 — Meet Clang: The Compiler That Understands C++
+         ═══════════════════════════════════════════════════════════════════ -->
+    <div class="screen animate-in">
+      <h2 class="screen-title">Meet <span class="term" data-definition="A C/C++/Objective-C compiler frontend built on LLVM. Clang parses source text, builds an AST, type-checks it, and emits LLVM IR. It is the frontend in the 3-tier pipeline from Module 1.">Clang</span>: The Compiler That Understands C++</h2>
+
+      <p>In Module 1 you saw the 3-tier pipeline: <em>Frontend → Optimizer → Backend</em>. Clang <em>is</em> that frontend for C and C++. It takes raw source text and produces the <span class="term" data-definition="Intermediate Representation — a portable, typed assembly language that all LLVM frontends emit and all LLVM backends consume. It is the common currency of the LLVM pipeline.">LLVM IR</span> the rest of the pipeline needs.</p>
+      <p>Think of it like diagramming a sentence in English class. When a teacher sees "The cat sat on the mat" she does not read it as a flat string of letters — she draws a tree: subject → "cat", verb → "sat", prepositional phrase → "on the mat". Clang does the same to C++ code. When it sees <code>int x = a + b;</code> it builds a tree that knows <code>a</code> and <code>b</code> are variables, <code>+</code> is binary addition, and the whole thing is an integer assignment.</p>
+      <p>That tree has four construction stages:</p>
+
+      <div class="flow-animation" data-steps='[
+        {"highlight":"flow-actor-1","label":"Lexer reads C++ source text and splits it into tokens: int, x, =, a, +, b, ;"},
+        {"highlight":"flow-actor-1","label":"Each token is classified: keyword, identifier, operator, literal","packet":true,"from":"actor-1","to":"actor-2"},
+        {"highlight":"flow-actor-2","label":"Parser builds an Abstract Syntax Tree from the token stream"},
+        {"highlight":"flow-actor-2","label":"AST node created: VarDecl(x) containing BinaryOperator(+)","packet":true,"from":"actor-2","to":"actor-3"},
+        {"highlight":"flow-actor-3","label":"Sema checks types: a and b must both be int to add them"},
+        {"highlight":"flow-actor-3","label":"Type-annotated AST passed to CodeGen","packet":true,"from":"actor-3","to":"actor-4"},
+        {"highlight":"flow-actor-4","label":"CodeGen walks the AST and emits LLVM IR for each node"}
+      ]'>
+        <div class="flow-actors">
+          <div class="flow-actor" id="flow-actor-1">
+            <div class="flow-actor-icon">L</div>
+            <span><span class="term" data-definition="A program that reads raw source code text and splits it into tokens (keywords, identifiers, operators, literals). Also called a tokenizer or scanner.">Lexer</span></span>
+          </div>
+          <div class="flow-actor" id="flow-actor-2">
+            <div class="flow-actor-icon">P</div>
+            <span><span class="term" data-definition="A program that takes a stream of tokens and builds an Abstract Syntax Tree, validating that the tokens form valid syntax.">Parser</span></span>
+          </div>
+          <div class="flow-actor" id="flow-actor-3">
+            <div class="flow-actor-icon">S</div>
+            <span><span class="term" data-definition="Short for Semantic Analysis — Clang's phase that type-checks the AST, resolves names, and verifies that the code is semantically valid (not just syntactically correct).">Sema</span></span>
+          </div>
+          <div class="flow-actor" id="flow-actor-4">
+            <div class="flow-actor-icon">CG</div>
+            <span><span class="term" data-definition="Code Generation — the phase that walks the AST and emits LLVM IR instructions for each node.">CodeGen</span></span>
+          </div>
+        </div>
+        <div class="flow-packet" id="flow-packet"></div>
+        <div class="flow-step-label" id="flow-label">Click &ldquo;Next Step&rdquo; to begin</div>
+        <div class="flow-controls">
+          <button class="btn flow-next-btn">Next Step</button>
+          <button class="btn flow-reset-btn">Restart</button>
+          <span class="flow-progress"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════════
+         SCREEN 2 — The AST Visualized
+         ═══════════════════════════════════════════════════════════════════ -->
+    <div class="screen animate-in">
+      <h2 class="screen-title">The Tree Inside Your Code</h2>
+
+      <p>When Clang parses <code>int x = a + b;</code> it does not keep a copy of the text. It builds a tree of typed objects in memory. Here is that tree, exactly as Clang represents it:</p>
+
+      <div style="font-family: var(--font-mono); font-size: var(--text-sm); padding: var(--space-6); background: var(--color-bg-code); border-radius: var(--radius-md); color: #CDD6F4; line-height: 2;">
+        <div style="color: #A6E3A1; font-weight: 600;"><span class="term" data-definition="An AST node representing a variable declaration, like `int x = 5;`. It stores the variable&apos;s name, type, and initializer.">VarDecl</span>: x (int)</div>
+        <div style="margin-left: var(--space-6);">
+          <span style="color: var(--color-text-muted);">&#x2514;&#x2500;&#x2500; </span>
+          <span style="color: #89B4FA; font-weight: 600;">BinaryOperator: +</span>
+          <div style="margin-left: var(--space-6);">
+            <div><span style="color: var(--color-text-muted);">&#x251C;&#x2500;&#x2500; </span><span style="color: #CBA6F7;"><span class="term" data-definition="An AST node representing a reference to a declared variable. When you write `x` in an expression, Clang creates a DeclRefExpr pointing to x&apos;s VarDecl.">DeclRefExpr</span>: a</span></div>
+            <div><span style="color: var(--color-text-muted);">&#x2514;&#x2500;&#x2500; </span><span style="color: #CBA6F7;">DeclRefExpr: b</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout" style="margin-top: var(--space-6); border-left: 4px solid #2A7B9B; padding: var(--space-4) var(--space-6); background: rgba(42,123,155,0.10); border-radius: 0 var(--radius-md) var(--radius-md) 0;">
+        <strong>Every C++ construct has a corresponding <span class="term" data-definition="Abstract Syntax Tree — a tree-shaped data structure that represents the structure and meaning of your source code. Each node is a construct: a statement, expression, declaration, or operator.">AST</span> node.</strong> <code>if</code> &#x2192; <code>IfStmt</code>. <code>for</code> &#x2192; <code>ForStmt</code>. Function call &#x2192; <code>CallExpr</code>. The whole language is a tree.
+      </div>
+
+      <table class="data-table" style="margin-top: var(--space-6); width: 100%; border-collapse: collapse;">
+        <thead>
+          <tr>
+            <th style="text-align:left; padding: var(--space-3) var(--space-4); border-bottom: 2px solid #2A7B9B; color: #2A7B9B;">C++ Construct</th>
+            <th style="text-align:left; padding: var(--space-3) var(--space-4); border-bottom: 2px solid #2A7B9B; color: #2A7B9B;">AST Node Name</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--color-border); font-family: var(--font-mono); font-size: var(--text-sm);">if (cond) { ... }</td>
+            <td style="padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--color-border); font-family: var(--font-mono); font-size: var(--text-sm); color: #A6E3A1;">IfStmt</td>
+          </tr>
+          <tr>
+            <td style="padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--color-border); font-family: var(--font-mono); font-size: var(--text-sm);">foo(x, y)</td>
+            <td style="padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--color-border); font-family: var(--font-mono); font-size: var(--text-sm); color: #A6E3A1;">CallExpr</td>
+          </tr>
+          <tr>
+            <td style="padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--color-border); font-family: var(--font-mono); font-size: var(--text-sm);">int x = 5;</td>
+            <td style="padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--color-border); font-family: var(--font-mono); font-size: var(--text-sm); color: #A6E3A1;">VarDecl</td>
+          </tr>
+          <tr>
+            <td style="padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--color-border); font-family: var(--font-mono); font-size: var(--text-sm);">42</td>
+            <td style="padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--color-border); font-family: var(--font-mono); font-size: var(--text-sm); color: #A6E3A1;">IntegerLiteral</td>
+          </tr>
+          <tr>
+            <td style="padding: var(--space-3) var(--space-4); font-family: var(--font-mono); font-size: var(--text-sm);">a + b</td>
+            <td style="padding: var(--space-3) var(--space-4); font-family: var(--font-mono); font-size: var(--text-sm); color: #A6E3A1;">BinaryOperator</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════════
+         SCREEN 3 — Four Stages, One Pass (Group Chat)
+         ═══════════════════════════════════════════════════════════════════ -->
+    <div class="screen animate-in">
+      <h2 class="screen-title">Four Stages, One Pass Through Your Code</h2>
+
+      <p>Each of the four Clang stages hands off to the next. Here is what that conversation looks like when processing <code>int x = a + b;</code>:</p>
+
+      <div class="chat-window" id="module2-chat">
+        <div class="chat-messages">
+
+          <div class="chat-message" data-msg="0" data-sender="lexer" style="display:none">
+            <div class="chat-avatar" style="background: var(--color-actor-1)">L</div>
+            <div class="chat-bubble">
+              <span class="chat-sender" style="color: var(--color-actor-1)">Lexer</span>
+              <p>Finished lexing <code>int x = a + b;</code>. Produced 7 tokens: <code>[int][x][=][a][+][b][;]</code></p>
+            </div>
+          </div>
+
+          <div class="chat-message" data-msg="1" data-sender="parser" style="display:none">
+            <div class="chat-avatar" style="background: var(--color-actor-2)">P</div>
+            <div class="chat-bubble">
+              <span class="chat-sender" style="color: var(--color-actor-2)">Parser</span>
+              <p>Got the tokens. Building AST&#8230; Done: <code>VarDecl(x)</code> &#x2192; <code>BinaryOperator(+)</code> &#x2192; <code>[DeclRefExpr(a), DeclRefExpr(b)]</code></p>
+            </div>
+          </div>
+
+          <div class="chat-message" data-msg="2" data-sender="sema" style="display:none">
+            <div class="chat-avatar" style="background: var(--color-actor-3)">S</div>
+            <div class="chat-bubble">
+              <span class="chat-sender" style="color: var(--color-actor-3)">Sema</span>
+              <p>Checking types&#8230; <code>a</code> is int, <code>b</code> is int, <code>+</code> on two ints returns int, assignment to <code>int x</code> is valid. Types check out.</p>
+            </div>
+          </div>
+
+          <div class="chat-message" data-msg="3" data-sender="codegen" style="display:none">
+            <div class="chat-avatar" style="background: var(--color-actor-4)">CG</div>
+            <div class="chat-bubble">
+              <span class="chat-sender" style="color: var(--color-actor-4)">CodeGen</span>
+              <p>Walking the AST&#8230; Emitting LLVM IR&#8230; <code>%result = add i32 %a, %b</code> &#8230; <code>store i32 %result, ptr %x</code>. Done.</p>
+            </div>
+          </div>
+
+          <div class="chat-message" data-msg="4" data-sender="parser" style="display:none">
+            <div class="chat-avatar" style="background: var(--color-actor-2)">P</div>
+            <div class="chat-bubble">
+              <span class="chat-sender" style="color: var(--color-actor-2)">Parser</span>
+              <p>Another day, another tree. &#x1F333;</p>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="chat-typing" style="display:none">
+          <div class="chat-avatar" id="module2-chat-typing-avatar">?</div>
+          <div class="chat-typing-dots">
+            <span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span>
+          </div>
+        </div>
+
+        <div class="chat-controls">
+          <button class="btn chat-next-btn">Next Message</button>
+          <button class="btn chat-all-btn">Play All</button>
+          <button class="btn chat-reset-btn">Replay</button>
+          <span class="chat-progress"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════════
+         SCREEN 4 — Code↔English: The Stmt Hierarchy
+         ═══════════════════════════════════════════════════════════════════ -->
+    <div class="screen animate-in">
+      <h2 class="screen-title">How Clang Represents Every Statement</h2>
+
+      <p>Every statement in C++ is an instance of some subclass of <code>Stmt</code>. Here is the base <span class="term" data-definition="In C++, a class is a blueprint that defines data (fields) and behavior (methods) for objects. All C++ AST node types like IfStmt and VarDecl are classes.">class</span> from the real Clang source, translated line-by-line:</p>
+
+      <div class="translation-block animate-in">
+        <div class="translation-code">
+          <span class="translation-label">CODE</span>
+          <pre><code><span class="code-line"><span class="code-comment">// clang/include/clang/AST/Stmt.h</span></span>
+<span class="code-line"><span class="code-keyword">class</span> <span class="code-function">Stmt</span> {</span>
+<span class="code-line"><span class="code-keyword">public</span>:</span>
+<span class="code-line">  <span class="code-keyword"><span class="term" data-definition="In C++, an enum (enumeration) is a type whose values are named integer constants. Clang uses enums to assign a unique integer ID to each AST node class.">enum</span></span> <span class="code-function">StmtClass</span> {</span>
+<span class="code-line">    NoStmtClass = 0,</span>
+<span class="code-line">    <span class="code-keyword"><span class="term" data-definition="A C preprocessor directive that defines a macro — a name substituted by the preprocessor before compilation. Clang uses macros extensively to auto-generate repetitive code from .inc files.">#define</span></span> STMT(CLASS, PARENT) CLASS##Class,</span>
+<span class="code-line">    <span class="code-keyword"><span class="term" data-definition="A C preprocessor directive that inserts the contents of another file at this point in the source. Clang uses it with .inc files to include auto-generated lists of AST node names.">#include</span></span> <span class="code-string">&quot;clang/AST/StmtNodes.inc&quot;</span></span>
+<span class="code-line">  };</span>
+<span class="code-line">  StmtClass <span class="code-function">getStmtClass</span>() <span class="code-keyword">const</span>;</span>
+<span class="code-line">  <span class="code-keyword">const</span> <span class="code-keyword">char</span> *<span class="code-function">getStmtClassName</span>() <span class="code-keyword">const</span>;</span>
+<span class="code-line">};</span></code></pre>
+        </div>
+        <div class="translation-english">
+          <span class="translation-label">PLAIN ENGLISH</span>
+          <div class="translation-lines">
+            <p class="tl"><strong><code>class Stmt</code></strong> &#x2014; The base class for every statement in C++. <code>IfStmt</code>, <code>ForStmt</code>, <code>ReturnStmt</code>, <code>ExprStmt</code> &#x2014; all inherit from this single root.</p>
+            <p class="tl"><strong><code>enum StmtClass</code></strong> &#x2014; An ID number for each statement type. Used to quickly identify &ldquo;this node is an IfStmt&rdquo; without slow string comparisons.</p>
+            <p class="tl"><strong><code>#define STMT(CLASS, PARENT)</code></strong> &#x2014; A macro trick: this single line generates an entry for every statement type by reading <code>StmtNodes.inc</code> &#x2014; a file that lists all ~100 statement classes.</p>
+            <p class="tl"><strong><code>#include &quot;StmtNodes.inc&quot;</code></strong> &#x2014; Loads the auto-generated list of all statement kinds. Clang uses this pattern everywhere to stay DRY.</p>
+            <p class="tl"><strong><code>getStmtClass()</code></strong> &#x2014; Returns which type this statement is &#x2014; like a runtime type tag you can switch on in a visitor.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout" style="margin-top: var(--space-6); border-left: 4px solid #2A7B9B; padding: var(--space-4) var(--space-6); background: rgba(42,123,155,0.10); border-radius: 0 var(--radius-md) var(--radius-md) 0;">
+        <strong>AHA!</strong> The <code>#define</code> + <code>#include</code> trick you see in Clang is called <em>X-Macros</em> &#x2014; a way to generate repetitive code from one source of truth. When you see this pattern, think: &ldquo;there is a <code>.inc</code> file that lists everything, and I can grep it to find every node type in the language.&rdquo;
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════════
+         SCREEN 5 — clang-tidy & AST Visitors + Quiz
+         ═══════════════════════════════════════════════════════════════════ -->
+    <div class="screen animate-in">
+      <h2 class="screen-title">What AST Visitors Make Possible</h2>
+
+      <p><span class="term" data-definition="A clang-based linter that checks C++ code for style violations, bugs, and modernization opportunities. It works by visiting AST nodes — not by scanning text.">clang-tidy</span> is built entirely on the AST. Every check is a visitor that walks the tree looking for a specific pattern. Here is the four-step recipe for writing your own:</p>
+
+      <div class="step-cards">
+        <div class="step-card">
+          <div class="step-num">1</div>
+          <div class="step-body">
+            <strong>Write a <span class="term" data-definition="A Clang API class you subclass to walk the AST. Override methods like `VisitCallExpr` to get called on every function call in the code.">RecursiveASTVisitor</span> subclass</strong>
+            <p>Override <code>VisitCallExpr</code> to get called on every function call, <code>VisitVarDecl</code> for every variable declaration, and so on. Clang calls your override automatically as it walks the tree.</p>
+          </div>
+        </div>
+        <div class="step-card">
+          <div class="step-num">2</div>
+          <div class="step-body">
+            <strong>Match the AST node you care about</strong>
+            <p>Inside your override, inspect the node. For example: &ldquo;any call to <code>malloc()</code> where the return value is not assigned to a pointer variable.&rdquo; You have full access to type information, source location, and parent nodes.</p>
+          </div>
+        </div>
+        <div class="step-card">
+          <div class="step-num">3</div>
+          <div class="step-body">
+            <strong>Emit a warning or fix-it suggestion</strong>
+            <p>clang-tidy formats the diagnostic with the exact source file, line, and column. It can also suggest a code replacement (a &ldquo;fix-it&rdquo;) that editors apply automatically with one click.</p>
+          </div>
+        </div>
+        <div class="step-card">
+          <div class="step-num">4</div>
+          <div class="step-body">
+            <strong>Run on any C++ codebase with <code>clang-tidy file.cpp</code></strong>
+            <p>Because it uses the real Clang parser, it handles <span class="term" data-definition="A C++ feature that lets you write code parameterized by types or values. `template&lt;typename T&gt;` means the class or function works for any type T.">templates</span>, macros, and complex overloads correctly &#x2014; something impossible with text-based grep tools.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="quiz-container" id="quiz-module2">
+
+        <div class="quiz-question-block"
+             data-correct="option-b"
+             data-explanation-right="Correct! `return x + 1;` produces: a ReturnStmt at the top, a BinaryOperator(+) as its child, and then a DeclRefExpr for `x` and an IntegerLiteral for `1` as the two operands."
+             data-explanation-wrong="Not quite. The `return` keyword creates a ReturnStmt node. Inside it, `x + 1` becomes a BinaryOperator, with a DeclRefExpr for the variable `x` and an IntegerLiteral for the constant `1`.">
+          <h3 class="quiz-question">Q1 &mdash; When Clang sees <code>return x + 1;</code>, which sequence of AST nodes does it create?</h3>
+          <div class="quiz-options">
+            <button class="quiz-option" data-value="option-a" onclick="selectOption(this)">
+              <div class="quiz-option-radio"></div>
+              <span><code>CallExpr</code> &#x2192; <code>BinaryOperator</code> &#x2192; <code>DeclRefExpr</code></span>
+            </button>
+            <button class="quiz-option" data-value="option-b" onclick="selectOption(this)">
+              <div class="quiz-option-radio"></div>
+              <span><code>ReturnStmt</code> &#x2192; <code>BinaryOperator</code> &#x2192; <code>DeclRefExpr</code> + <code>IntegerLiteral</code></span>
+            </button>
+            <button class="quiz-option" data-value="option-c" onclick="selectOption(this)">
+              <div class="quiz-option-radio"></div>
+              <span><code>VarDecl</code> &#x2192; <code>BinaryOperator</code></span>
+            </button>
+            <button class="quiz-option" data-value="option-d" onclick="selectOption(this)">
+              <div class="quiz-option-radio"></div>
+              <span><code>IfStmt</code> &#x2192; <code>ReturnStmt</code></span>
+            </button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <div class="quiz-question-block"
+             data-correct="option-c"
+             data-explanation-right="Correct! Every function call in C++ — including `malloc()` — is represented as a CallExpr node in the AST. Overriding `VisitCallExpr` lets you inspect every call site in the codebase."
+             data-explanation-wrong="Not quite. `malloc()` is a function call, so Clang represents it as a CallExpr node. Override `VisitCallExpr` to intercept every call site, then check whether the callee name is `malloc`.">
+          <h3 class="quiz-question">Q2 &mdash; You are writing a clang-tidy check to find all calls to <code>malloc()</code>. Which AST visitor method do you override?</h3>
+          <div class="quiz-options">
+            <button class="quiz-option" data-value="option-a" onclick="selectOption(this)">
+              <div class="quiz-option-radio"></div>
+              <span><code>VisitVarDecl</code></span>
+            </button>
+            <button class="quiz-option" data-value="option-b" onclick="selectOption(this)">
+              <div class="quiz-option-radio"></div>
+              <span><code>VisitFunctionDecl</code></span>
+            </button>
+            <button class="quiz-option" data-value="option-c" onclick="selectOption(this)">
+              <div class="quiz-option-radio"></div>
+              <span><code>VisitCallExpr</code></span>
+            </button>
+            <button class="quiz-option" data-value="option-d" onclick="selectOption(this)">
+              <div class="quiz-option-radio"></div>
+              <span><code>VisitReturnStmt</code></span>
+            </button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <div class="quiz-question-block"
+             data-correct="option-b"
+             data-explanation-right="Correct! The AST is a Clang design choice, not an LLVM requirement. A frontend can emit LLVM IR directly from a parse tree, a bytecode, or any other intermediate form. LLVM only requires valid IR as input."
+             data-explanation-wrong="Not quite. LLVM imposes no structural requirement on how a frontend works internally — it only requires valid LLVM IR as output. Some languages emit IR directly from a parse tree without ever building a full AST.">
+          <h3 class="quiz-question">Q3 &mdash; A new language compiles to LLVM IR. Does it need to implement an AST?</h3>
+          <div class="quiz-options">
+            <button class="quiz-option" data-value="option-a" onclick="selectOption(this)">
+              <div class="quiz-option-radio"></div>
+              <span>Yes, always &#x2014; LLVM requires an AST</span>
+            </button>
+            <button class="quiz-option" data-value="option-b" onclick="selectOption(this)">
+              <div class="quiz-option-radio"></div>
+              <span>No, it can emit LLVM IR directly from a parse tree or even a different IR</span>
+            </button>
+            <button class="quiz-option" data-value="option-c" onclick="selectOption(this)">
+              <div class="quiz-option-radio"></div>
+              <span>Only if the language has classes</span>
+            </button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <div class="quiz-question-block"
+             data-correct="option-c"
+             data-explanation-right="Correct! clang-tidy walks the Clang AST and can match VarDecl nodes whose declared type is `int`, then emit a fix-it suggestion replacing it with `int64_t`. It uses the real parser, so it handles all C++ constructs correctly."
+             data-explanation-wrong="Not quite. lldb is a debugger, opt transforms LLVM IR, and lld is a linker. clang-tidy is the right tool: it lets you write a check that visits every VarDecl in the AST and flags those with type `int`, suggesting `int64_t` with an auto-fix.">
+          <h3 class="quiz-question">Q4 (scenario) &mdash; You want to automatically find and fix all uses of <code>int</code> where <code>int64_t</code> should be used for safety. What LLVM tool would you use?</h3>
+          <div class="quiz-options">
+            <button class="quiz-option" data-value="option-a" onclick="selectOption(this)">
+              <div class="quiz-option-radio"></div>
+              <span>lldb (the debugger)</span>
+            </button>
+            <button class="quiz-option" data-value="option-b" onclick="selectOption(this)">
+              <div class="quiz-option-radio"></div>
+              <span>opt (the LLVM IR optimizer)</span>
+            </button>
+            <button class="quiz-option" data-value="option-c" onclick="selectOption(this)">
+              <div class="quiz-option-radio"></div>
+              <span>clang-tidy with a custom check</span>
+            </button>
+            <button class="quiz-option" data-value="option-d" onclick="selectOption(this)">
+              <div class="quiz-option-radio"></div>
+              <span>lld (the linker)</span>
+            </button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <button class="quiz-check-btn" onclick="checkQuiz('quiz-module2')">Check Answers</button>
+        <button class="quiz-reset-btn" onclick="resetQuiz('quiz-module2')">Try Again</button>
+      </div>
+    </div>
+
+  </div>
+</section>

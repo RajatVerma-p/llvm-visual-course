@@ -1,0 +1,450 @@
+<section class="module" id="module-4">
+  <div class="module-content">
+
+    <!-- Screen 1: The Car Wash -->
+    <div class="screen" id="module4-screen1">
+      <div class="screen-inner">
+        <div class="module-tag" style="background: #2A7B9B">Module 4</div>
+        <h2 class="screen-headline">30+ Passes, One Goal: Faster Code</h2>
+
+        <p class="screen-intro">
+          When you compile with <code>-O2</code>, LLVM does not optimize your code in one big step.
+          Think of a car wash: each station along the track does one specific job — pre-rinse, soap, brushes, rinse, air dry, wax.
+          Each <span class="term" data-tip="A self-contained optimization or analysis that runs over LLVM IR. Each pass does one job: eliminate dead code, inline functions, simplify algebra. Passes are chained into a pipeline.">pass</span> in LLVM's pipeline is one station that does one specific optimization.
+        </p>
+
+        <p class="screen-body">
+          Your IR enters the pipeline with 12 instructions and exits with 4 — a 67 percent reduction — because three specialized passes each did their one job perfectly.
+        </p>
+
+        <div class="flow-animation" data-steps='[
+          {"highlight":"flow-actor-1","label":"Unoptimized IR enters the pipeline: 12 instructions, 4 redundant computations"},
+          {"highlight":"flow-actor-1","label":"IR is passed to InstCombine for algebraic simplification","packet":true,"from":"actor-1","to":"actor-2"},
+          {"highlight":"flow-actor-2","label":"InstCombine simplifies: x+0 becomes x, x-x becomes 0. Now 9 instructions."},
+          {"highlight":"flow-actor-2","label":"Simplified IR passed to GVN","packet":true,"from":"actor-2","to":"actor-3"},
+          {"highlight":"flow-actor-3","label":"GVN finds 3 pairs of identical computations and collapses them. Now 6 instructions."},
+          {"highlight":"flow-actor-3","label":"IR passed to DCE","packet":true,"from":"actor-3","to":"actor-4"},
+          {"highlight":"flow-actor-4","label":"DCE removes 2 variables nobody uses. Final: 4 instructions. 67 percent reduction."}
+        ]'>
+          <div class="flow-actors">
+            <div class="flow-actor" id="flow-actor-1">
+              <div class="flow-actor-icon">IR</div>
+              <span>Raw IR</span>
+            </div>
+            <div class="flow-actor" id="flow-actor-2">
+              <div class="flow-actor-icon">IC</div>
+              <span>InstCombine</span>
+            </div>
+            <div class="flow-actor" id="flow-actor-3">
+              <div class="flow-actor-icon">GV</div>
+              <span>GVN</span>
+            </div>
+            <div class="flow-actor" id="flow-actor-4">
+              <div class="flow-actor-icon">DC</div>
+              <span>DCE</span>
+            </div>
+          </div>
+          <div class="flow-packet" id="flow-packet"></div>
+          <div class="flow-step-label" id="flow-label">Click Next Step to begin</div>
+          <div class="flow-controls">
+            <button class="btn flow-next-btn">Next Step</button>
+            <button class="btn flow-reset-btn">Restart</button>
+            <span class="flow-progress"></span>
+          </div>
+        </div>
+
+        <div class="screen-nav">
+          <button class="btn btn-primary screen-next-btn" data-target="module4-screen2">Next: InstCombine &rarr;</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Screen 2: InstCombine -->
+    <div class="screen" id="module4-screen2" style="display:none">
+      <div class="screen-inner">
+        <div class="module-tag" style="background: #2A7B9B">Module 4</div>
+        <h2 class="screen-headline">InstCombine: Cleaning Up After the Frontend</h2>
+
+        <p class="screen-intro">
+          <span class="term" data-tip="Instruction Combiner — an LLVM pass that simplifies IR algebraically: x+0→x, x-x→0, (x+1)-1→x. Uses a worklist to iterate until no more simplifications are possible.">InstCombine</span> is LLVM's algebraic simplifier.
+          The frontend (Clang) generates correct IR, not necessarily tidy IR — InstCombine peels away the noise.
+        </p>
+
+        <div class="translation-block animate-in">
+          <div class="translation-code">
+            <span class="translation-label">CODE</span>
+            <pre><code><span class="code-line"><span class="code-comment">// InstCombine performs algebraic simplifications on IR.</span></span>
+<span class="code-line"><span class="code-comment">// It uses a *worklist*: when one instruction changes,</span></span>
+<span class="code-line"><span class="code-comment">// its users are re-added for another simplification pass.</span></span>
+<span class="code-line"><span class="code-keyword">using namespace</span> <span class="code-function">PatternMatch</span>;</span>
+<span class="code-line"><span class="code-comment">// match(X, m_Add(m_Value(A), m_Zero()))</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-comment">// Example patterns InstCombine catches:</span></span>
+<span class="code-line"><span class="code-comment">//   x + 0  →  x</span></span>
+<span class="code-line"><span class="code-comment">//   x - x  →  0</span></span>
+<span class="code-line"><span class="code-comment">//   x * 1  →  x</span></span>
+<span class="code-line"><span class="code-comment">//   x / x  →  1  (when x != 0)</span></span>
+<span class="code-line"><span class="code-comment">//   (x + 1) - 1  →  x</span></span></code></pre>
+          </div>
+          <div class="translation-english">
+            <span class="translation-label">PLAIN ENGLISH</span>
+            <div class="translation-lines">
+              <p class="tl"><strong><code>using namespace PatternMatch</code></strong> — PatternMatch is a library for writing readable pattern matchers. Instead of manual if/else chains, you write <code>match(X, m_Add(m_Value(A), m_Zero()))</code> to say "X is an add with a zero operand."</p>
+              <p class="tl"><strong><code>x + 0 → x</code></strong> — Adding zero does nothing. InstCombine spots this and removes the add instruction entirely.</p>
+              <p class="tl"><strong><code>x - x → 0</code></strong> — Subtracting a value from itself always gives zero. Replace the instruction with a constant.</p>
+              <p class="tl"><strong><code>(x + 1) - 1 → x</code></strong> — InstCombine can chain patterns: see through multiple instructions to find a larger simplification.</p>
+              <p class="tl"><strong><span class="term" data-tip="A queue of instructions to process. When an instruction is simplified, its users are added to the worklist so they can be simplified in turn. More efficient than re-scanning the whole function.">Worklist strategy</span></strong> — When an instruction simplifies, its users might now simplify too — so they go back on the worklist. The pass runs until no more changes are possible.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="callout callout-warning">
+          <strong>GOTCHA:</strong> InstCombine does NOT loop over instructions in order. It uses a
+          <span class="term" data-tip="A queue of instructions to process. When an instruction is simplified, its users are added to the worklist so they can be simplified in turn. More efficient than re-scanning the whole function.">worklist</span>.
+          When <code>%a</code> changes, <code>%b</code> (which uses <code>%a</code>) goes back on the worklist.
+          This is the standard way to write efficient IR transforms.
+        </div>
+
+        <div class="screen-nav">
+          <button class="btn btn-secondary screen-back-btn" data-target="module4-screen1">&larr; Back</button>
+          <button class="btn btn-primary screen-next-btn" data-target="module4-screen3">Next: GVN &rarr;</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Screen 3: GVN (Group Chat) -->
+    <div class="screen" id="module4-screen3" style="display:none">
+      <div class="screen-inner">
+        <div class="module-tag" style="background: #2A7B9B">Module 4</div>
+        <h2 class="screen-headline">GVN: Never Compute the Same Thing Twice</h2>
+
+        <p class="screen-intro">
+          <span class="term" data-tip="Global Value Numbering — an optimization that finds identical computations across a function (or module) and replaces duplicates with the first computation. Eliminates redundant work.">GVN</span> assigns a "number" to every unique computation in the IR.
+          If two instructions compute the same thing, they get the same number and one is eliminated — saving both compute time and registers.
+        </p>
+
+        <p class="screen-body">
+          GVN does not run in isolation. It depends on
+          <span class="term" data-tip="A cache of computed analyses (DominatorTree, AliasAnalysis, LoopInfo, etc.). Passes request analyses from it rather than computing them directly. Results are reused until a pass invalidates them.">AnalysisManager</span>-cached results.
+          Watch how the passes coordinate:
+        </p>
+
+        <div class="chat-window" id="module4-chat">
+          <div class="chat-messages">
+            <div class="chat-message" data-msg="0" data-sender="pb" style="display:none">
+              <div class="chat-avatar" style="background: var(--color-actor-1)">PB</div>
+              <div class="chat-bubble">
+                <span class="chat-sender" style="color: var(--color-actor-1)">PassBuilder</span>
+                <p>Building the O2 pipeline. InstCombine, you are first.</p>
+              </div>
+            </div>
+            <div class="chat-message" data-msg="1" data-sender="ic" style="display:none">
+              <div class="chat-avatar" style="background: var(--color-actor-2)">IC</div>
+              <div class="chat-bubble">
+                <span class="chat-sender" style="color: var(--color-actor-2)">InstCombine</span>
+                <p>Simplified 47 instructions. Marking DominatorTree as preserved — I did not change control flow.</p>
+              </div>
+            </div>
+            <div class="chat-message" data-msg="2" data-sender="gvn" style="display:none">
+              <div class="chat-avatar" style="background: var(--color-actor-3)">GV</div>
+              <div class="chat-bubble">
+                <span class="chat-sender" style="color: var(--color-actor-3)">GVN</span>
+                <p>I need AliasAnalysis and MemorySSA before I can run.</p>
+              </div>
+            </div>
+            <div class="chat-message" data-msg="3" data-sender="am" style="display:none">
+              <div class="chat-avatar" style="background: var(--color-actor-4)">AM</div>
+              <div class="chat-bubble">
+                <span class="chat-sender" style="color: var(--color-actor-4)">AnalysisManager</span>
+                <p>AliasAnalysis: already cached from last pass. MemorySSA: running now... done. Here you go, GVN.</p>
+              </div>
+            </div>
+            <div class="chat-message" data-msg="4" data-sender="gvn" style="display:none">
+              <div class="chat-avatar" style="background: var(--color-actor-3)">GV</div>
+              <div class="chat-bubble">
+                <span class="chat-sender" style="color: var(--color-actor-3)">GVN</span>
+                <p>Found 12 redundant computations across 3 functions. Replaced them all with the first occurrence. IR is smaller and cleaner.</p>
+              </div>
+            </div>
+            <div class="chat-message" data-msg="5" data-sender="pb" style="display:none">
+              <div class="chat-avatar" style="background: var(--color-actor-1)">PB</div>
+              <div class="chat-bubble">
+                <span class="chat-sender" style="color: var(--color-actor-1)">PassBuilder</span>
+                <p>DCE is next. GVN just made its job easier.</p>
+              </div>
+            </div>
+          </div>
+          <div class="chat-typing" style="display:none">
+            <div class="chat-avatar" id="module4-chat-typing-avatar">?</div>
+            <div class="chat-typing-dots">
+              <span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span>
+            </div>
+          </div>
+          <div class="chat-controls">
+            <button class="btn chat-next-btn">Next Message</button>
+            <button class="btn chat-all-btn">Play All</button>
+            <button class="btn chat-reset-btn">Replay</button>
+            <span class="chat-progress"></span>
+          </div>
+        </div>
+
+        <div class="screen-nav">
+          <button class="btn btn-secondary screen-back-btn" data-target="module4-screen2">&larr; Back</button>
+          <button class="btn btn-primary screen-next-btn" data-target="module4-screen4">Next: PassManager Architecture &rarr;</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Screen 4: PassManager Architecture -->
+    <div class="screen" id="module4-screen4" style="display:none">
+      <div class="screen-inner">
+        <div class="module-tag" style="background: #2A7B9B">Module 4</div>
+        <h2 class="screen-headline">How Passes Are Organized</h2>
+
+        <p class="screen-intro">
+          The <span class="term" data-tip="The LLVM component that manages and runs a sequence of passes over IR. It also coordinates the AnalysisManager to avoid recomputing expensive analyses.">PassManager</span> is the component that owns the pipeline.
+          It is generic — the same code manages Function passes, Module passes, and Loop passes.
+        </p>
+
+        <div class="translation-block animate-in">
+          <div class="translation-code">
+            <span class="translation-label">CODE</span>
+            <pre><code><span class="code-line"><span class="code-keyword">template</span> &lt;<span class="code-keyword">typename</span> <span class="code-type">IRUnitT</span>, <span class="code-keyword">typename</span> <span class="code-type">AnalysisManagerT</span>&gt;</span>
+<span class="code-line"><span class="code-keyword">class</span> <span class="code-function">PassManager</span> {</span>
+<span class="code-line"><span class="code-keyword">public</span>:</span>
+<span class="code-line">  <span class="code-comment">// Add a pass to the pipeline</span></span>
+<span class="code-line">  <span class="code-keyword">template</span> &lt;<span class="code-keyword">typename</span> <span class="code-type">PassT</span>&gt;</span>
+<span class="code-line">  <span class="code-keyword">void</span> <span class="code-function">addPass</span>(<span class="code-type">PassT</span> &amp;&amp;<span class="code-variable">Pass</span>) {</span>
+<span class="code-line">    Passes.<span class="code-function">push_back</span>(<span class="code-function">std::unique_ptr</span>&lt;<span class="code-type">PassConceptT</span>&gt;(</span>
+<span class="code-line">        <span class="code-keyword">new</span> <span class="code-function">PassModelT</span>(<span class="code-function">std::forward</span>&lt;<span class="code-type">PassT</span>&gt;(<span class="code-variable">Pass</span>))));</span>
+<span class="code-line">  }</span>
+<span class="code-line"></span>
+<span class="code-line">  <span class="code-comment">// Run all passes over the IR unit</span></span>
+<span class="code-line">  <span class="code-type">PreservedAnalyses</span> <span class="code-function">run</span>(<span class="code-type">IRUnitT</span> &amp;<span class="code-variable">IR</span>, <span class="code-type">AnalysisManagerT</span> &amp;<span class="code-variable">AM</span>,</span>
+<span class="code-line">                      <span class="code-type">ExtraArgTs</span>... <span class="code-variable">ExtraArgs</span>);</span>
+<span class="code-line">};</span></code></pre>
+          </div>
+          <div class="translation-english">
+            <span class="translation-label">PLAIN ENGLISH</span>
+            <div class="translation-lines">
+              <p class="tl"><strong><code>template &lt;typename IRUnitT&gt;</code></strong> — PassManager is generic — it can manage Function passes, Module passes, or Loop passes. <code>IRUnitT</code> is the type of thing being processed.</p>
+              <p class="tl"><strong><code>addPass(PassT&amp;&amp; Pass)</code></strong> — Adds a pass to the pipeline. The <code>&amp;&amp;</code> means we can move the pass in (efficient). The <code>std::unique_ptr</code> means the PassManager owns the pass.</p>
+              <p class="tl"><strong><code>Passes.push_back(new PassModelT(...))</code></strong> — <span class="term" data-tip="A C++ technique for storing objects of different types in the same container. PassManager uses it to hold passes of any type (InstCombinePass, GVNPass, etc.) in a single vector via a shared abstract interface.">Type erasure</span>: <code>PassModelT</code> wraps any pass type in a common interface. This lets a vector hold passes of completely different types — InstCombinePass, GVNPass, DCEPass — without inheritance.</p>
+              <p class="tl"><strong><code><span class="term" data-tip="The set of analyses that a pass promises it did not invalidate. If a pass adds instructions but does not restructure control flow, it can mark DominatorTree as preserved — saving the cost of recomputing it.">PreservedAnalyses</span> run(...)</code></strong> — Run all passes in order. Returns what analyses the whole pipeline preserved — so the caller knows what can be reused.</p>
+            </div>
+          </div>
+        </div>
+
+        <h3 class="subsection-title">Function Pass vs Module Pass</h3>
+
+        <div class="pattern-cards">
+          <div class="pattern-card" style="border-top: 3px solid var(--color-actor-2)">
+            <div class="pattern-icon" style="background: var(--color-actor-2)">f()</div>
+            <h4 class="pattern-title">FunctionPass</h4>
+            <p class="pattern-desc">Sees one function at a time. Fast: runs in parallel across functions. Use when your optimization does not need to see across function boundaries.</p>
+          </div>
+          <div class="pattern-card" style="border-top: 3px solid var(--color-actor-3)">
+            <div class="pattern-icon" style="background: var(--color-actor-3)">M{}</div>
+            <h4 class="pattern-title">ModulePass</h4>
+            <p class="pattern-desc">Sees the entire module at once. Required for inter-procedural analysis: <span class="term" data-tip="Replacing a function call with the body of the called function. Eliminates call overhead and enables further optimizations across the call boundary.">inlining</span>, dead function elimination, global constant folding. Use when the optimization needs to see all functions together.</p>
+          </div>
+        </div>
+
+        <div class="callout callout-info">
+          <strong>OLD vs NEW PassManager:</strong> LLVM had a "legacy" PassManager before 2019 (virtual dispatch, no caching).
+          The "new" PassManager uses templates + <span class="term" data-tip="A C++ technique for storing objects of different types in the same container. PassManager uses it to hold passes of any type (InstCombinePass, GVNPass, etc.) in a single vector via a shared abstract interface.">type erasure</span> and caches analyses.
+          Interviews almost always mean the new PassManager.
+        </div>
+
+        <div class="screen-nav">
+          <button class="btn btn-secondary screen-back-btn" data-target="module4-screen3">&larr; Back</button>
+          <button class="btn btn-primary screen-next-btn" data-target="module4-screen5">Next: The O2 Pipeline + Quiz &rarr;</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Screen 5: O2 Pipeline + Quiz -->
+    <div class="screen" id="module4-screen5" style="display:none">
+      <div class="screen-inner">
+        <div class="module-tag" style="background: #2A7B9B">Module 4</div>
+        <h2 class="screen-headline">What -O2 Actually Runs</h2>
+
+        <p class="screen-intro">
+          The <code>-O2</code> flag does not run one pass — it invokes a carefully ordered sequence of passes, each building on the work of the previous.
+          Here are the major stages in order.
+        </p>
+
+        <div class="step-cards">
+          <div class="step-card" style="--step-color: #2A7B9B">
+            <div class="step-number">1</div>
+            <div class="step-body">
+              <h4 class="step-title">Early Simplification</h4>
+              <p class="step-detail"><em>InstSimplify, <span class="term" data-tip="Instruction Combiner — an LLVM pass that simplifies IR algebraically: x+0→x, x-x→0, (x+1)-1→x. Uses a worklist to iterate until no more simplifications are possible.">InstCombine</span></em> — clean up frontend artifacts before any heavy analysis begins.</p>
+            </div>
+          </div>
+          <div class="step-card" style="--step-color: #2A7B9B">
+            <div class="step-number">2</div>
+            <div class="step-body">
+              <h4 class="step-title">Inlining</h4>
+              <p class="step-detail"><em>Inline small functions at call sites</em> — analyzed by the SCC pass manager, which processes the call graph bottom-up. Enables further optimizations across call boundaries.</p>
+            </div>
+          </div>
+          <div class="step-card" style="--step-color: #2A7B9B">
+            <div class="step-number">3</div>
+            <div class="step-body">
+              <h4 class="step-title">Scalar Optimizations</h4>
+              <p class="step-detail"><em><span class="term" data-tip="Global Value Numbering — an optimization that finds identical computations across a function (or module) and replaces duplicates with the first computation. Eliminates redundant work.">GVN</span>, SCCP, CorrelatedValuePropagation</em> — remove redundancy, propagate constants, and eliminate repeated computations.</p>
+            </div>
+          </div>
+          <div class="step-card" style="--step-color: #2A7B9B">
+            <div class="step-number">4</div>
+            <div class="step-body">
+              <h4 class="step-title">Loop Optimizations</h4>
+              <p class="step-detail"><em>LoopUnroll, LoopVectorize</em> — make loops fast by unrolling iterations and converting scalar loops to SIMD operations.</p>
+            </div>
+          </div>
+          <div class="step-card" style="--step-color: #2A7B9B">
+            <div class="step-number">5</div>
+            <div class="step-body">
+              <h4 class="step-title">Late Cleanup</h4>
+              <p class="step-detail"><em><span class="term" data-tip="Dead Code Elimination — removes instructions whose results are never used. If %x = add i32 %a, %b and %x is never read, the add is deleted.">DCE</span>, ADCE, SimplifyCFG</em> — remove dead code and simplify branches after all other optimizations have run.</p>
+            </div>
+          </div>
+          <div class="step-card" style="--step-color: #2A7B9B">
+            <div class="step-number">6</div>
+            <div class="step-body">
+              <h4 class="step-title">Target Lowering</h4>
+              <p class="step-detail"><em>Prepare IR for the backend</em> — lower intrinsics, expand memory operations, and canonicalize IR into the form the backend expects. The next module covers what happens after this stage.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quiz -->
+        <div class="quiz-section" id="quiz-module4">
+          <h3 class="quiz-title">Check Your Understanding</h3>
+
+          <!-- Q1 -->
+          <div class="quiz-question" id="quiz-module4-q1" data-correct="B">
+            <p class="quiz-prompt"><strong>Q1.</strong> You write a new pass that deletes functions that are never called. Should it be a FunctionPass or a ModulePass?</p>
+            <div class="quiz-options">
+              <button class="quiz-option" data-value="A">A. FunctionPass — it operates on one function</button>
+              <button class="quiz-option" data-value="B">B. ModulePass</button>
+              <button class="quiz-option" data-value="C">C. Either works equally well</button>
+              <button class="quiz-option" data-value="D">D. LoopPass</button>
+            </div>
+            <div class="quiz-feedback" style="display:none">
+              <div class="quiz-feedback-correct">Correct — to know if a function is never called, you need to see the entire call graph. FunctionPasses only see one function at a time and cannot determine calledness across the module.</div>
+              <div class="quiz-feedback-wrong">Not quite. To know if a function is never called, you need to see the entire call graph — that requires a ModulePass. FunctionPasses only see one function at a time.</div>
+            </div>
+          </div>
+
+          <!-- Q2 -->
+          <div class="quiz-question" id="quiz-module4-q2" data-correct="B">
+            <p class="quiz-prompt"><strong>Q2.</strong> A pass reports "DominatorTree invalidated". What should the next pass in the pipeline do?</p>
+            <div class="quiz-options">
+              <button class="quiz-option" data-value="A">A. Crash — invalidated analyses are a fatal error</button>
+              <button class="quiz-option" data-value="B">B. Request a fresh DominatorTree from the AnalysisManager before using it</button>
+              <button class="quiz-option" data-value="C">C. Skip running and return immediately</button>
+              <button class="quiz-option" data-value="D">D. Rebuild the entire pass pipeline from scratch</button>
+            </div>
+            <div class="quiz-feedback" style="display:none">
+              <div class="quiz-feedback-correct">Correct — the <span class="term" data-tip="A cache of computed analyses (DominatorTree, AliasAnalysis, LoopInfo, etc.). Passes request analyses from it rather than computing them directly. Results are reused until a pass invalidates them.">AnalysisManager</span> will recompute the analysis on demand. Passes declare what they preserve in <span class="term" data-tip="The set of analyses that a pass promises it did not invalidate. If a pass adds instructions but does not restructure control flow, it can mark DominatorTree as preserved — saving the cost of recomputing it.">PreservedAnalyses</span>; if DominatorTree was not declared preserved, it is marked invalid and recomputed when next requested.</div>
+              <div class="quiz-feedback-wrong">Not quite. Invalidated analyses are not fatal — the AnalysisManager simply recomputes them on the next request. The next pass calls <code>AM.getResult&lt;DominatorTreeAnalysis&gt;(F)</code> and gets a fresh result automatically.</div>
+            </div>
+          </div>
+
+          <!-- Q3 -->
+          <div class="quiz-question" id="quiz-module4-q3" data-correct="C">
+            <p class="quiz-prompt"><strong>Q3.</strong> GVN needs AliasAnalysis to run. How does GVN get it?</p>
+            <div class="quiz-options">
+              <button class="quiz-option" data-value="A">A. GVN runs AliasAnalysis itself as a sub-routine</button>
+              <button class="quiz-option" data-value="B">B. GVN is hard-coded to always run after AliasAnalysis in the pipeline</button>
+              <button class="quiz-option" data-value="C">C. GVN asks the AnalysisManager for AliasAnalysis — the AM runs it if not already cached, returns the cached result if it is</button>
+              <button class="quiz-option" data-value="D">D. GVN reimplements a simplified version of AliasAnalysis internally</button>
+            </div>
+            <div class="quiz-feedback" style="display:none">
+              <div class="quiz-feedback-correct">Correct — the AnalysisManager pattern decouples analysis scheduling from pass ordering. GVN just calls <code>AM.getResult&lt;AliasAnalysis&gt;(F)</code> and gets a valid result, whether or not AA was cached from a prior pass.</div>
+              <div class="quiz-feedback-wrong">Not quite. GVN asks the AnalysisManager for AliasAnalysis by calling <code>AM.getResult&lt;AliasAnalysis&gt;(F)</code>. The AM handles caching and recomputation transparently — GVN does not need to know whether it was already computed.</div>
+            </div>
+          </div>
+
+          <!-- Q4 -->
+          <div class="quiz-question" id="quiz-module4-q4" data-correct="B">
+            <p class="quiz-prompt"><strong>Q4 (scenario).</strong> You are adding a new optimization that simplifies <code>x * 2</code> to <code>x + x</code> when that is cheaper on the target. Where in PassBuilder do you register it?</p>
+            <div class="quiz-options">
+              <button class="quiz-option" data-value="A">A. In the frontend (Clang) — it involves arithmetic</button>
+              <button class="quiz-option" data-value="B">B. In the early simplification stage, after InstCombine</button>
+              <button class="quiz-option" data-value="C">C. In the backend — it is target-specific</button>
+              <button class="quiz-option" data-value="D">D. As a Module pass — it operates on arithmetic</button>
+            </div>
+            <div class="quiz-feedback" style="display:none">
+              <div class="quiz-feedback-correct">Correct — this is an IR-level algebraic transform that belongs with other simplification passes. The exact position depends on whether it enables further optimizations, but early simplification is the right stage for expression canonicalization.</div>
+              <div class="quiz-feedback-wrong">Not quite. Even though the decision may be target-influenced, the transform operates on LLVM IR and belongs in the IR optimization pipeline — specifically the early simplification stage alongside InstCombine. Target-specific lowering happens in the backend.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Glossary -->
+        <div class="glossary-section">
+          <h3 class="glossary-title">Key Terms — Module 4</h3>
+          <dl class="glossary-list">
+            <div class="glossary-item">
+              <dt>pass</dt>
+              <dd>A self-contained optimization or analysis that runs over LLVM IR. Each pass does one job: eliminate dead code, inline functions, simplify algebra. Passes are chained into a pipeline.</dd>
+            </div>
+            <div class="glossary-item">
+              <dt>PassManager</dt>
+              <dd>The LLVM component that manages and runs a sequence of passes over IR. It also coordinates the AnalysisManager to avoid recomputing expensive analyses.</dd>
+            </div>
+            <div class="glossary-item">
+              <dt>AnalysisManager</dt>
+              <dd>A cache of computed analyses (DominatorTree, AliasAnalysis, LoopInfo, etc.). Passes request analyses from it rather than computing them directly. Results are reused until a pass invalidates them.</dd>
+            </div>
+            <div class="glossary-item">
+              <dt>PreservedAnalyses</dt>
+              <dd>The set of analyses that a pass promises it did not invalidate. If a pass adds instructions but does not restructure control flow, it can mark DominatorTree as preserved — saving the cost of recomputing it.</dd>
+            </div>
+            <div class="glossary-item">
+              <dt>GVN</dt>
+              <dd>Global Value Numbering — an optimization that finds identical computations across a function (or module) and replaces duplicates with the first computation. Eliminates redundant work.</dd>
+            </div>
+            <div class="glossary-item">
+              <dt>InstCombine</dt>
+              <dd>Instruction Combiner — an LLVM pass that simplifies IR algebraically: x+0→x, x-x→0, (x+1)-1→x. Uses a worklist to iterate until no more simplifications are possible.</dd>
+            </div>
+            <div class="glossary-item">
+              <dt>DCE</dt>
+              <dd>Dead Code Elimination — removes instructions whose results are never used. If <code>%x = add i32 %a, %b</code> and %x is never read, the add is deleted.</dd>
+            </div>
+            <div class="glossary-item">
+              <dt>inlining</dt>
+              <dd>Replacing a function call with the body of the called function. Eliminates call overhead and enables further optimizations across the call boundary.</dd>
+            </div>
+            <div class="glossary-item">
+              <dt>worklist</dt>
+              <dd>A queue of instructions to process. When an instruction is simplified, its users are added to the worklist so they can be simplified in turn. More efficient than re-scanning the whole function.</dd>
+            </div>
+            <div class="glossary-item">
+              <dt>type erasure</dt>
+              <dd>A C++ technique for storing objects of different types in the same container. PassManager uses it to hold passes of any type (InstCombinePass, GVNPass, etc.) in a single vector via a shared abstract interface.</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="module-complete-banner" style="border-color: #2A7B9B">
+          <div class="module-complete-icon" style="background: #2A7B9B">&#10003;</div>
+          <div>
+            <strong>Module 4 complete.</strong>
+            You now know how LLVM's pass pipeline works, how analyses are cached and invalidated, and what -O2 actually runs.
+            Next: the backend turns this optimized IR into real machine instructions.
+          </div>
+        </div>
+
+        <div class="screen-nav">
+          <button class="btn btn-secondary screen-back-btn" data-target="module4-screen4">&larr; Back</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>

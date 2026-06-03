@@ -1,0 +1,333 @@
+<section class="module module-even" id="module-3">
+  <div class="module-content">
+
+    <!-- Screen 1: The Reveal -->
+    <div class="screen animate-in">
+      <h2 class="screen-title">The Language Everything Becomes</h2>
+
+      <p>Think of sheet music. It is neither the composer&apos;s idea in their head (source code) nor the actual sound coming from an instrument (machine code). It is a precise, universal notation that any orchestra — any CPU target — can read and perform. <span class="term" data-definition="LLVM Intermediate Representation — a universal programming language designed for compilers. Every language that uses LLVM gets compiled to IR first, before being optimized and translated to machine code.">LLVM IR</span> is that sheet music: written once, performed everywhere.</p>
+
+      <p>Here&apos;s something surprising: your C++, Rust, and Swift code all become the <em>same language</em> before LLVM touches them. That language is LLVM IR &mdash; and once you can read it, you understand what every compiler optimization actually does.</p>
+
+      <div class="icon-rows" style="margin: var(--space-6) 0;">
+        <div class="icon-row">
+          <div class="icon-circle" style="background: var(--color-actor-1)">C++</div>
+          <div><strong>C++ &rarr; LLVM IR</strong><p>Clang parses C++ and emits IR</p></div>
+        </div>
+        <div class="icon-row">
+          <div class="icon-circle" style="background: var(--color-actor-2)">RS</div>
+          <div><strong>Rust &rarr; LLVM IR</strong><p>rustc lowers MIR down to the same IR</p></div>
+        </div>
+        <div class="icon-row">
+          <div class="icon-circle" style="background: var(--color-actor-3)">SW</div>
+          <div><strong>Swift &rarr; LLVM IR</strong><p>swiftc emits identical IR format</p></div>
+        </div>
+      </div>
+
+      <div class="callout callout-neutral" style="margin-bottom: var(--space-6);">
+        <div class="callout-icon">&darr;</div>
+        <div class="callout-content">
+          <p>All three produce <strong>LLVM IR</strong> &mdash; which then gets optimized once and translated to <strong>x86</strong>, <strong>ARM</strong>, <strong>WebAssembly</strong>, and 15+ other targets.</p>
+        </div>
+      </div>
+
+      <div class="translation-block animate-in" style="margin: var(--space-10) 0;">
+        <div class="translation-code">
+          <span class="translation-label">LLVM IR</span>
+          <pre><code>
+<span class="code-line"><span class="code-keyword">define</span> <span class="code-type">i32</span> <span class="code-function">@add</span>(<span class="code-type">i32</span> <span class="code-variable">%a</span>, <span class="code-type">i32</span> <span class="code-variable">%b</span>) {</span>
+<span class="code-line"><span class="code-property">entry</span>:</span>
+<span class="code-line">  <span class="code-variable">%result</span> = <span class="code-keyword">add</span> <span class="code-keyword">nsw</span> <span class="code-type">i32</span> <span class="code-variable">%a</span>, <span class="code-variable">%b</span></span>
+<span class="code-line">  <span class="code-keyword">ret</span> <span class="code-type">i32</span> <span class="code-variable">%result</span></span>
+<span class="code-line">}</span>
+          </code></pre>
+        </div>
+        <div class="translation-english">
+          <span class="translation-label">PLAIN ENGLISH</span>
+          <div class="translation-lines">
+            <p class="tl"><code>define i32 @add(i32 %a, i32 %b)</code> &mdash; Define a function. <code>i32</code> = <span class="term" data-definition="In LLVM IR, every value has a type that describes its size and structure: i32 (32-bit integer), i64 (64-bit integer), float, ptr (pointer). Types enable the optimizer to reason about what operations are safe.">32-bit integer type</span>. <code>@add</code> = function name (<code>@</code> means global). <code>%a</code> and <code>%b</code> are the parameters (<code>%</code> means local variable).</p>
+            <p class="tl"><code>entry:</code> &mdash; A label marking the start of a <span class="term" data-definition="A sequence of instructions with one entry point and one exit. No branches into the middle; no branches out except at the end. The building block of control flow in LLVM IR.">basic block</span> &mdash; a sequence of instructions with one entry point and one exit. Every function starts with at least one basic block.</p>
+            <p class="tl"><code>%result = add nsw i32 %a, %b</code> &mdash; Create a new variable <code>%result</code> = <code>%a</code> + <code>%b</code>. &ldquo;nsw&rdquo; flag = no signed wrap (the optimizer can assume no integer overflow &mdash; enables extra optimizations).</p>
+            <p class="tl"><code>ret i32 %result</code> &mdash; Return <code>%result</code> as the output. The <code>i32</code> confirms we are returning a 32-bit integer as promised in the function signature.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Screen 2: The Three Laws of LLVM IR -->
+    <div class="screen animate-in">
+      <h2 class="screen-title">Three Properties That Make Everything Work</h2>
+
+      <p>LLVM IR is not an arbitrary design &mdash; three specific properties make it the ideal target for an optimizer. Together they let the optimizer reason like a mathematician rather than a hardware engineer.</p>
+
+      <div class="pattern-cards" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--space-5); margin: var(--space-6) 0;">
+
+        <div class="step-card" style="border-top: 3px solid #2A7B9B;">
+          <div class="step-num" style="background: #2A7B9B;">1</div>
+          <div class="step-body">
+            <strong><span class="term" data-definition="Static Single Assignment form — a property of LLVM IR where every variable is assigned exactly once. Instead of updating a variable, you create a new one. Makes dataflow analysis simple and fast.">SSA Form</span></strong>
+            <p>Every variable in LLVM IR is assigned exactly once. There are no re-assignments. To &ldquo;update&rdquo; a variable, you create a new one: <code>%x1</code>, <code>%x2</code>, <code>%x3</code>&hellip;</p>
+            <p><strong>Why it matters:</strong> <span class="term" data-definition="A compiler technique for tracking how values flow through a program — where is this value defined? Where is it used? Is it ever modified? SSA form makes this trivially easy.">Dataflow analysis</span> becomes trivial. To find where a value comes from, just look for its single definition &mdash; there is always exactly one.</p>
+          </div>
+        </div>
+
+        <div class="step-card" style="border-top: 3px solid #2A7B9B;">
+          <div class="step-num" style="background: #2A7B9B;">2</div>
+          <div class="step-body">
+            <strong>Typed</strong>
+            <p>Every value in IR has an explicit <span class="term" data-definition="In LLVM IR, every value has a type that describes its size and structure: i32 (32-bit integer), i64 (64-bit integer), float, ptr (pointer). Types enable the optimizer to reason about what operations are safe.">type</span>: <code>i32</code> (32-bit int), <code>i64</code> (64-bit int), <code>float</code>, <code>double</code>, <code>ptr</code> (pointer), <code>&lt;4 x i32&gt;</code> (vector of 4 ints).</p>
+            <p><strong>Why it matters:</strong> The optimizer uses type information to prove safe transformations. <span class="term" data-definition="A compiler analysis that determines whether two pointers could refer to the same memory location. If they can&apos;t alias, the optimizer can reorder loads and stores freely.">Alias analysis</span> can prove a load to an <code>i32*</code> and a store to a <code>float*</code> cannot overlap &mdash; enabling free reordering.</p>
+          </div>
+        </div>
+
+        <div class="step-card" style="border-top: 3px solid #2A7B9B;">
+          <div class="step-num" style="background: #2A7B9B;">3</div>
+          <div class="step-body">
+            <strong>Target-Independent</strong>
+            <p>IR has no CPU registers, no instruction encodings, no calling conventions. It describes <em>what</em> to compute, not <em>how</em> the CPU does it.</p>
+            <p><strong>Why it matters:</strong> One optimizer serves all targets. Every optimization written once automatically helps x86, ARM, WebAssembly, and RISC-V. Adding a new CPU target immediately benefits all languages.</p>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="callout callout-accent">
+        <div class="callout-icon">&#x1F4A1;</div>
+        <div class="callout-content">
+          <strong class="callout-title">AHA Moment</strong>
+          <p>SSA + typed + target-independent = the optimizer can work like a mathematician: transforming expressions algebraically, knowing types, without any hardware-specific rules cluttering the logic. This is why one optimizer serves the entire language ecosystem.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Screen 3: SSA Form and PHI Nodes -->
+    <div class="screen animate-in">
+      <h2 class="screen-title">What Happens at a Fork in the Road</h2>
+
+      <p>SSA form works perfectly when code flows straight down. But what about an <code>if/else</code>? After the branch, a variable could have come from one of two places &mdash; and SSA prohibits assigning it twice. The solution is a <span class="term" data-definition="A special LLVM IR instruction that selects a value based on which basic block was most recently executed. Required in SSA form wherever control flow paths merge (like after an if/else).">PHI node</span>: a special instruction placed at the merge point that says &ldquo;pick whichever value arrived from whichever path we came from.&rdquo; The PHI node does not compute anything &mdash; it just selects.</p>
+
+      <p>Every time control-flow paths merge in LLVM IR, you will find a PHI node. Learning to read them is the key to reading any non-trivial IR.</p>
+
+      <div class="translation-block animate-in" style="margin: var(--space-8) 0;">
+        <div class="translation-code">
+          <span class="translation-label">LLVM IR</span>
+          <pre><code>
+<span class="code-line"><span class="code-comment">; C++: int x = cond ? a : b;</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-property">if.then</span>:</span>
+<span class="code-line">  <span class="code-keyword">br</span> <span class="code-keyword">label</span> <span class="code-variable">%merge</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-property">if.else</span>:</span>
+<span class="code-line">  <span class="code-keyword">br</span> <span class="code-keyword">label</span> <span class="code-variable">%merge</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-property">merge</span>:</span>
+<span class="code-line">  <span class="code-variable">%x</span> = <span class="code-keyword">phi</span> <span class="code-type">i32</span> [ <span class="code-variable">%a</span>, <span class="code-variable">%if.then</span> ], [ <span class="code-variable">%b</span>, <span class="code-variable">%if.else</span> ]</span>
+<span class="code-line">  <span class="code-keyword">ret</span> <span class="code-type">i32</span> <span class="code-variable">%x</span></span>
+          </code></pre>
+        </div>
+        <div class="translation-english">
+          <span class="translation-label">PLAIN ENGLISH</span>
+          <div class="translation-lines">
+            <p class="tl"><code>; C++: int x = cond ? a : b;</code> &mdash; This is the LLVM IR for a ternary expression &mdash; pick a value based on a condition. The semicolon starts a comment.</p>
+            <p class="tl"><code>if.then:</code> / <code>if.else:</code> &mdash; Two <span class="term" data-definition="A sequence of instructions with one entry point and one exit. No branches into the middle; no branches out except at the end. The building block of control flow in LLVM IR.">basic blocks</span>, one for each branch of the condition. Each ends by jumping to the merge block.</p>
+            <p class="tl"><code>br label %merge</code> &mdash; Branch (jump) unconditionally to the merge block. This is the single terminator for each basic block; no other exits are allowed.</p>
+            <p class="tl"><code>%x = phi i32 [%a, %if.then], [%b, %if.else]</code> &mdash; <span class="term" data-definition="A special LLVM IR instruction that selects a value based on which basic block was most recently executed. Required in SSA form wherever control flow paths merge (like after an if/else).">PHI node</span>: &ldquo;If I came from <code>if.then</code>, my value is <code>%a</code>. If I came from <code>if.else</code>, my value is <code>%b</code>.&rdquo; This is how SSA handles variables that get different values on different paths.</p>
+            <p class="tl"><code>ret i32 %x</code> &mdash; Return whichever value <code>%x</code> ended up being. The <code>i32</code> type is confirmed both here and in the PHI node.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout callout-accent">
+        <div class="callout-icon">&#x1F4AC;</div>
+        <div class="callout-content">
+          <strong class="callout-title">Interview Insight</strong>
+          <p>PHI is Greek for &ldquo;phony&rdquo; &mdash; the node does not do real computation, it just picks. Every interview question about SSA eventually leads here. PHI nodes are where control flow and data flow meet: the PHI instruction literally says &ldquo;my value depends on where we came from.&rdquo;</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Screen 4: The IR Hierarchy -->
+    <div class="screen animate-in">
+      <h2 class="screen-title">The Four-Level Hierarchy</h2>
+
+      <p>Every piece of LLVM IR lives inside a strict four-level nesting: a Module contains Functions, Functions contain BasicBlocks, and BasicBlocks contain Instructions. Understanding this hierarchy is how you navigate any IR dump.</p>
+
+      <div class="chat-window" id="module3-chat">
+        <div class="chat-messages">
+
+          <div class="chat-message" data-msg="0" data-sender="instr" style="display:none">
+            <div class="chat-avatar" style="background: var(--color-actor-1)">I</div>
+            <div class="chat-bubble">
+              <span class="chat-sender" style="color: var(--color-actor-1)">Instruction</span>
+              <p>I&apos;m <code>%result = add i32 %a, %b</code>. I am a single operation. I have a <span class="term" data-definition="In LLVM IR, every value has a type that describes its size and structure: i32 (32-bit integer), i64 (64-bit integer), float, ptr (pointer). Types enable the optimizer to reason about what operations are safe.">type</span> (<code>i32</code>), an <span class="term" data-definition="The operation code — the name of an instruction (add, sub, load, store, ret, br). Like a verb in a sentence: it says what the instruction does.">opcode</span> (<code>add</code>), and operands (<code>%a</code>, <code>%b</code>). I am the smallest unit in the IR.</p>
+            </div>
+          </div>
+
+          <div class="chat-message" data-msg="1" data-sender="bb" style="display:none">
+            <div class="chat-avatar" style="background: var(--color-actor-2)">BB</div>
+            <div class="chat-bubble">
+              <span class="chat-sender" style="color: var(--color-actor-2)">BasicBlock</span>
+              <p>I hold a list of Instructions. I have exactly one entry point and one <em>terminator</em> at the end &mdash; either a <code>ret</code>, a <code>br</code> (branch), or a <code>switch</code>. There is no jumping out in the middle, and no jumping into the middle. That constraint is what makes <span class="term" data-definition="A compiler technique for tracking how values flow through a program — where is this value defined? Where is it used? Is it ever modified? SSA form makes this trivially easy.">dataflow analysis</span> tractable.</p>
+            </div>
+          </div>
+
+          <div class="chat-message" data-msg="2" data-sender="func" style="display:none">
+            <div class="chat-avatar" style="background: var(--color-actor-3)">Fn</div>
+            <div class="chat-bubble">
+              <span class="chat-sender" style="color: var(--color-actor-3)">Function</span>
+              <p>I am <code>@add</code>. I hold all the BasicBlocks. My arguments are <code>%a</code> and <code>%b</code>; I have a return type of <code>i32</code>. The first BasicBlock in my list is always the entry point &mdash; control flow always starts there.</p>
+            </div>
+          </div>
+
+          <div class="chat-message" data-msg="3" data-sender="mod" style="display:none">
+            <div class="chat-avatar" style="background: var(--color-actor-4)">M</div>
+            <div class="chat-bubble">
+              <span class="chat-sender" style="color: var(--color-actor-4)">Module</span>
+              <p>I am the whole <span class="term" data-definition="A text file containing LLVM IR in human-readable form. Produced by `clang -emit-llvm -S`. The binary equivalent is `.bc` (bitcode).">.ll file</span>. I contain all Functions, all global variables, all type declarations, and metadata. Think of me as the compilation unit &mdash; one <code>.cpp</code> file typically produces one Module.</p>
+            </div>
+          </div>
+
+          <div class="chat-message" data-msg="4" data-sender="instr" style="display:none">
+            <div class="chat-avatar" style="background: var(--color-actor-1)">I</div>
+            <div class="chat-bubble">
+              <span class="chat-sender" style="color: var(--color-actor-1)">Instruction</span>
+              <p>So to find me in the hierarchy: Module &rarr; Function &rarr; BasicBlock &rarr; me. When you read IR dumps or write LLVM passes, you iterate this hierarchy. An &ldquo;Instruction Pass&rdquo; visits every instruction; a &ldquo;Function Pass&rdquo; visits every function. Easy.</p>
+            </div>
+          </div>
+
+        </div>
+        <div class="chat-typing" style="display:none">
+          <div class="chat-avatar" id="module3-chat-typing-avatar">?</div>
+          <div class="chat-typing-dots">
+            <span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span>
+          </div>
+        </div>
+        <div class="chat-controls">
+          <button class="btn chat-next-btn">Next Message</button>
+          <button class="btn chat-all-btn">Play All</button>
+          <button class="btn chat-reset-btn">Replay</button>
+          <span class="chat-progress"></span>
+        </div>
+      </div>
+
+      <div style="margin-top: var(--space-8);">
+        <p style="margin-bottom: var(--space-3); font-weight: 600; color: var(--color-text-secondary);">Hierarchy at a glance:</p>
+        <div style="font-family: var(--font-mono); font-size: var(--text-sm); padding: var(--space-6); background: var(--color-bg-code); border-radius: var(--radius-md); color: #CDD6F4; line-height: 2.2;">
+          <div style="border: 1px solid #45475A; border-radius: 6px; padding: var(--space-3) var(--space-4); margin-bottom: var(--space-2);">
+            <span style="color: #CBA6F7; font-weight: 600;">Module</span> <span style="color: #6C7086;">(the whole .ll file)</span>
+            <div style="margin-left: var(--space-5); margin-top: var(--space-2); border: 1px solid #45475A; border-radius: 4px; padding: var(--space-2) var(--space-3);">
+              <span style="color: #89B4FA; font-weight: 600;">Function @add</span>
+              <div style="margin-left: var(--space-5); border: 1px solid #313244; border-radius: 4px; padding: var(--space-2) var(--space-3); margin-top: var(--space-2);">
+                <span style="color: #A6E3A1; font-weight: 600;">BasicBlock entry:</span>
+                <div style="margin-left: var(--space-4); color: #CDD6F4; margin-top: var(--space-1);">
+                  <div>%result = add nsw i32 %a, %b</div>
+                  <div>ret i32 %result</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Screen 5: Reading IR + Quiz -->
+    <div class="screen animate-in">
+      <h2 class="screen-title">Reading LLVM IR in the Wild</h2>
+
+      <p>The fastest way to learn IR is to generate it yourself from real code. Four commands cover almost every IR workflow you will need.</p>
+
+      <div class="step-cards" style="margin: var(--space-6) 0;">
+        <div class="step-card">
+          <div class="step-num" style="background: #2A7B9B;">1</div>
+          <div class="step-body">
+            <strong>Generate IR</strong>
+            <pre style="margin-top: var(--space-2); background: var(--color-bg-code); padding: var(--space-3); border-radius: var(--radius-sm); font-size: var(--text-sm);"><code>clang -emit-llvm -S -o output.ll input.cpp</code></pre>
+            <p>Produces a human-readable <span class="term" data-definition="A text file containing LLVM IR in human-readable form. Produced by `clang -emit-llvm -S`. The binary equivalent is `.bc` (bitcode).">.ll file</span> you can open in any text editor. Add <code>-O2</code> to see optimized IR.</p>
+          </div>
+        </div>
+        <div class="step-card">
+          <div class="step-num" style="background: #2A7B9B;">2</div>
+          <div class="step-body">
+            <strong>Run passes manually</strong>
+            <pre style="margin-top: var(--space-2); background: var(--color-bg-code); padding: var(--space-3); border-radius: var(--radius-sm); font-size: var(--text-sm);"><code>opt -passes="instcombine,gvn" input.ll -S</code></pre>
+            <p>Apply specific optimization passes to an <span class="term" data-definition="A text file containing LLVM IR in human-readable form. Produced by `clang -emit-llvm -S`. The binary equivalent is `.bc` (bitcode).">.ll file</span> and print the result. Compare before and after to see exactly what each pass does.</p>
+          </div>
+        </div>
+        <div class="step-card">
+          <div class="step-num" style="background: #2A7B9B;">3</div>
+          <div class="step-body">
+            <strong>Print IR after each pass</strong>
+            <pre style="margin-top: var(--space-2); background: var(--color-bg-code); padding: var(--space-3); border-radius: var(--radius-sm); font-size: var(--text-sm);"><code>opt --print-after-all input.ll -S</code></pre>
+            <p>Dumps the full IR after every pass runs. Verbose but invaluable when you need to know exactly which pass transformed a specific instruction.</p>
+          </div>
+        </div>
+        <div class="step-card">
+          <div class="step-num" style="background: #2A7B9B;">4</div>
+          <div class="step-body">
+            <strong>Visualize the CFG</strong>
+            <pre style="margin-top: var(--space-2); background: var(--color-bg-code); padding: var(--space-3); border-radius: var(--radius-sm); font-size: var(--text-sm);"><code>opt --view-cfg input.ll</code></pre>
+            <p>Opens a graphical view of the Control Flow Graph &mdash; one node per <span class="term" data-definition="A sequence of instructions with one entry point and one exit. No branches into the middle; no branches out except at the end. The building block of control flow in LLVM IR.">basic block</span>, arrows showing branches. Requires Graphviz.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="quiz" id="quiz-module3">
+        <h3 class="quiz-title">Check Your Understanding</h3>
+
+        <div class="quiz-question" data-q="0">
+          <p class="quiz-prompt"><strong>Q1 (tracing):</strong> In <span class="term" data-definition="Static Single Assignment form — a property of LLVM IR where every variable is assigned exactly once. Instead of updating a variable, you create a new one. Makes dataflow analysis simple and fast.">SSA form</span>, what happens when a loop updates a variable <code>i</code> on every iteration?</p>
+          <div class="quiz-options">
+            <button class="quiz-option" data-correct="false">A &mdash; The variable <code>i</code> is mutated in place (like in C++)</button>
+            <button class="quiz-option" data-correct="true">B &mdash; <span class="term" data-definition="A special LLVM IR instruction that selects a value based on which basic block was most recently executed. Required in SSA form wherever control flow paths merge (like after an if/else).">PHI nodes</span> at the loop header select between the initial value and the updated value</button>
+            <button class="quiz-option" data-correct="false">C &mdash; A new module is created for each iteration</button>
+            <button class="quiz-option" data-correct="false">D &mdash; The loop is unrolled automatically</button>
+          </div>
+          <div class="quiz-explanation" style="display:none">
+            <strong>Correct.</strong> SSA prohibits re-assignment. A <span class="term" data-definition="A special LLVM IR instruction that selects a value based on which basic block was most recently executed. Required in SSA form wherever control flow paths merge (like after an if/else).">PHI node</span> at the loop header merges the initial value (from before the loop) and the updated value (from the loop back-edge) into a single SSA name on each iteration.
+          </div>
+        </div>
+
+        <div class="quiz-question" data-q="1">
+          <p class="quiz-prompt"><strong>Q2 (debugging):</strong> An optimizer reports the IR is invalid: &ldquo;use before def in SSA.&rdquo; What does this mean?</p>
+          <div class="quiz-options">
+            <button class="quiz-option" data-correct="false">A &mdash; A function is called before it is declared</button>
+            <button class="quiz-option" data-correct="true">B &mdash; An instruction uses a variable that was never defined &mdash; violating the SSA property that every use must have exactly one reaching definition</button>
+            <button class="quiz-option" data-correct="false">C &mdash; A module has no entry function</button>
+            <button class="quiz-option" data-correct="false">D &mdash; A load is performed on an uninitialized pointer</button>
+          </div>
+          <div class="quiz-explanation" style="display:none">
+            <strong>Correct.</strong> SSA requires every use of <code>%x</code> to be dominated by exactly one definition of <code>%x</code>. If an instruction uses a value that has no definition anywhere in the function, the verifier catches it as a &ldquo;use before def&rdquo; error.
+          </div>
+        </div>
+
+        <div class="quiz-question" data-q="2">
+          <p class="quiz-prompt"><strong>Q3 (architecture):</strong> You want to add an optimization that works for C++, Rust, and Swift. Should you implement it in Clang, in the LLVM IR optimizer, or in the x86 backend?</p>
+          <div class="quiz-options">
+            <button class="quiz-option" data-correct="false">A &mdash; In Clang &mdash; it runs first and understands all languages</button>
+            <button class="quiz-option" data-correct="true">B &mdash; In the LLVM IR optimizer</button>
+            <button class="quiz-option" data-correct="false">C &mdash; In the x86 backend &mdash; it runs last and has the most information</button>
+            <button class="quiz-option" data-correct="false">D &mdash; Separately in each frontend</button>
+          </div>
+          <div class="quiz-explanation" style="display:none">
+            <strong>Correct.</strong> IR optimizations are language-neutral and target-neutral. One implementation in the LLVM optimizer benefits all languages (C++, Rust, Swift) and all hardware targets (x86, ARM, WebAssembly). Implementing in Clang would miss Rust and Swift; implementing in the x86 backend would miss ARM and WebAssembly.
+          </div>
+        </div>
+
+        <div class="quiz-question" data-q="3">
+          <p class="quiz-prompt"><strong>Q4 (practical):</strong> You run <code>clang -emit-llvm -S</code> on your C++ code. You see <code>%x = add i32 %a, 0</code> in the output. What optimization pass would eliminate the <code>+0</code>?</p>
+          <div class="quiz-options">
+            <button class="quiz-option" data-correct="false">A &mdash; LoopVectorize</button>
+            <button class="quiz-option" data-correct="false">B &mdash; GVN (Global Value Numbering)</button>
+            <button class="quiz-option" data-correct="true">C &mdash; InstCombine</button>
+            <button class="quiz-option" data-correct="false">D &mdash; DeadCodeElimination</button>
+          </div>
+          <div class="quiz-explanation" style="display:none">
+            <strong>Correct.</strong> InstCombine handles algebraic simplifications like <code>x+0&rarr;x</code>, <code>x*1&rarr;x</code>, <code>x-x&rarr;0</code>. It is designed specifically to canonicalize IR after frontend codegen, catching all the trivial arithmetic identities the frontend emits literally.
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</section>

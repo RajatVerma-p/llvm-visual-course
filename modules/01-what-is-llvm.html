@@ -1,0 +1,299 @@
+<section class="module module-even" id="module-1">
+  <div class="module-content">
+
+    <!-- Screen 1: The Hook -->
+    <div class="screen animate-in">
+      <h2 class="screen-title">The Hidden Engine Behind Every Modern Compiler</h2>
+
+      <p>Every time you compile C++ with Clang, run Swift on iPhone, or use Rust — <span class="term" data-definition="A program that translates human-readable source code (like C++ or Rust) into machine code that a CPU can execute directly.">LLVM</span> is the engine doing the heavy lifting. It powers three of the most important programming languages in the world, yet most developers have never looked inside it.</p>
+
+      <p>Think of LLVM like a universal power adapter. Your device (C++, Rust, Swift) plugs into the adapter, and the adapter handles every outlet in the world — x86 laptops, ARM phones, WebAssembly browsers, RISC-V embedded chips. You write the language; LLVM handles every target.</p>
+
+      <div class="callout callout-accent">
+        <div class="callout-icon">🔌</div>
+        <div class="callout-content">
+          <strong class="callout-title">The Power Adapter Metaphor</strong>
+          <p>Just as one adapter lets your laptop charge in any country, LLVM lets any language run on any CPU. The adapter abstracts away the differences between outlets — LLVM abstracts away the differences between hardware targets.</p>
+        </div>
+      </div>
+
+      <div class="icon-rows">
+        <div class="icon-row">
+          <div class="icon-circle" style="background: var(--color-actor-1)">C++</div>
+          <div><strong>C++ (via Clang)</strong><p>Systems programming, games, and browsers</p></div>
+        </div>
+        <div class="icon-row">
+          <div class="icon-circle" style="background: var(--color-actor-2)">RS</div>
+          <div><strong>Rust (via rustc)</strong><p>Safe systems programming, WebAssembly</p></div>
+        </div>
+        <div class="icon-row">
+          <div class="icon-circle" style="background: var(--color-actor-3)">SW</div>
+          <div><strong>Swift (via swiftc)</strong><p>Apple platforms, iPhone, macOS</p></div>
+        </div>
+      </div>
+
+      <div class="callout callout-neutral" style="margin-top: 1.5rem;">
+        <div class="callout-icon">→</div>
+        <div class="callout-content">
+          <p>All three plug into <strong>LLVM</strong>, which outputs machine code for <strong>x86</strong>, <strong>ARM</strong>, <strong>WebAssembly</strong>, RISC-V, and 15+ other targets.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Screen 2: The 3-Tier Architecture -->
+    <div class="screen animate-in">
+      <h2 class="screen-title">Three Jobs, Three Tiers</h2>
+
+      <p>LLVM is not one monolithic compiler — it is a toolkit organized into three clearly separated tiers. Each tier has exactly one job, and they communicate through a single shared language called <span class="term" data-definition="LLVM Intermediate Representation — a universal programming language designed for compilers. Every language that uses LLVM gets compiled to IR first, before being optimized and translated to machine code.">LLVM IR</span>.</p>
+
+      <div class="flow-animation" data-steps='[
+        {"highlight":"flow-actor-1","label":"C++ source code enters Clang (the Frontend)"},
+        {"highlight":"flow-actor-1","label":"Clang parses, type-checks, and emits LLVM IR","packet":true,"from":"actor-1","to":"actor-2"},
+        {"highlight":"flow-actor-2","label":"Optimizer runs 30+ passes on the IR","packet":true,"from":"actor-2","to":"actor-3"},
+        {"highlight":"flow-actor-3","label":"Backend translates IR to x86 machine code"}
+      ]'>
+        <div class="flow-actors">
+          <div class="flow-actor" id="flow-actor-1"><div class="flow-actor-icon">F</div><span>Frontend</span></div>
+          <div class="flow-actor" id="flow-actor-2"><div class="flow-actor-icon">O</div><span>Optimizer</span></div>
+          <div class="flow-actor" id="flow-actor-3"><div class="flow-actor-icon">B</div><span>Backend</span></div>
+        </div>
+        <div class="flow-packet" id="flow-packet"></div>
+        <div class="flow-step-label" id="flow-label">Click &ldquo;Next Step&rdquo; to trace your code&apos;s journey</div>
+        <div class="flow-controls">
+          <button class="btn flow-next-btn">Next Step</button>
+          <button class="btn flow-reset-btn">Restart</button>
+          <span class="flow-progress"></span>
+        </div>
+      </div>
+
+      <div class="step-cards">
+        <div class="step-card">
+          <div class="step-num">1</div>
+          <div class="step-body">
+            <strong><span class="term" data-definition="The part of a compiler that reads source code, checks it for errors, and translates it into an intermediate form. Clang is LLVM&apos;s C++ frontend.">Frontend</span> — Understands your language</strong>
+            <p>Clang for C++, rustc for Rust, swiftc for Swift. The frontend parses your source code, checks types and syntax, and translates everything into LLVM IR. It knows everything about your language — and nothing about any CPU.</p>
+          </div>
+        </div>
+        <div class="step-card">
+          <div class="step-num">2</div>
+          <div class="step-body">
+            <strong><span class="term" data-definition="The part of a compiler that improves code — making it faster, smaller, or more energy-efficient — without changing what the code does.">Optimizer</span> — Makes the code faster, smaller, safer</strong>
+            <p>Works exclusively on LLVM IR and knows nothing about the source language or the target CPU. Over 30 optimization passes run here: inlining functions, eliminating dead code, simplifying branches.</p>
+          </div>
+        </div>
+        <div class="step-card">
+          <div class="step-num">3</div>
+          <div class="step-body">
+            <strong><span class="term" data-definition="The part of a compiler that translates an intermediate representation into machine code for a specific CPU or device.">Backend</span> — Speaks the hardware&apos;s language</strong>
+            <p>Translates optimized <span class="term" data-definition="Intermediate Representation — a language that sits between source code and machine code. Compilers use IR as a clean, target-independent format for optimizations.">IR</span> into real machine instructions for <span class="term" data-definition="The instruction set used by Intel and AMD processors — the CPUs in most laptops and servers.">x86</span>, <span class="term" data-definition="The instruction set used by most phones, tablets, and Apple Silicon Macs. Designed for low power consumption.">ARM</span>, <span class="term" data-definition="A binary format that runs in web browsers and on servers. LLVM can compile C++ and Rust to WebAssembly, letting them run in a browser.">WebAssembly</span>, and 15+ other targets. Handles register allocation and instruction scheduling.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout callout-accent">
+        <div class="callout-icon">💡</div>
+        <div class="callout-content">
+          <strong class="callout-title">The Brilliant Insight</strong>
+          <p>Because every language compiles to the same IR, one optimizer serves all languages. Add a new language? You get all the optimizations for free. Add a new CPU target? Every language immediately runs on it.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Screen 3: The Group Chat -->
+    <div class="screen animate-in">
+      <h2 class="screen-title">A Day in the Life of Your Code</h2>
+
+      <p>What does it actually look like when your code travels through the three tiers? Here is the conversation happening inside LLVM every time you run <code>clang++ add.cpp -o add</code>.</p>
+
+      <div class="chat-window" id="module1-chat">
+        <div class="chat-messages">
+          <div class="chat-message" data-msg="0" data-sender="clang" style="display:none">
+            <div class="chat-avatar" style="background: var(--color-actor-1)">C</div>
+            <div class="chat-bubble">
+              <span class="chat-sender" style="color: var(--color-actor-1)">Clang (Frontend)</span>
+              <p>Here&apos;s the LLVM IR for your C++ function <code>add(int a, int b)</code>. I&apos;ve parsed all the types and semantics — checked that both arguments are <code>int</code>, confirmed the return type, and represented everything in target-independent IR. Over to you, Optimizer.</p>
+            </div>
+          </div>
+          <div class="chat-message" data-msg="1" data-sender="optimizer" style="display:none">
+            <div class="chat-avatar" style="background: var(--color-actor-2)">O</div>
+            <div class="chat-bubble">
+              <span class="chat-sender" style="color: var(--color-actor-2)">LLVM Optimizer</span>
+              <p>Got it. Running 30+ optimization passes&#8230; Inlined one function call, removed 3 dead variables, simplified 2 branches. The <code>nsw</code> flag on your addition lets me apply extra algebraic simplifications. Here&apos;s the optimized IR — leaner, but semantically identical to what you gave me.</p>
+            </div>
+          </div>
+          <div class="chat-message" data-msg="2" data-sender="backend" style="display:none">
+            <div class="chat-avatar" style="background: var(--color-actor-3)">B</div>
+            <div class="chat-bubble">
+              <span class="chat-sender" style="color: var(--color-actor-3)">X86 Backend</span>
+              <p>Translating to x86 assembly&#8230; Assigned registers (your <code>%a</code> goes in <code>%edi</code>, <code>%b</code> in <code>%esi</code>), scheduled instructions for the pipeline, and encoded everything to machine bytes. Wrote the <code>.o</code> object file. Done.</p>
+            </div>
+          </div>
+          <div class="chat-message" data-msg="3" data-sender="clang" style="display:none">
+            <div class="chat-avatar" style="background: var(--color-actor-1)">C</div>
+            <div class="chat-bubble">
+              <span class="chat-sender" style="color: var(--color-actor-1)">Clang (Frontend)</span>
+              <p>User gets a fast, small binary. &#127881; Total time: milliseconds. Same pipeline works whether the target is a laptop, a phone, or a web browser.</p>
+            </div>
+          </div>
+        </div>
+        <div class="chat-typing" style="display:none">
+          <div class="chat-avatar" id="module1-chat-typing-avatar">?</div>
+          <div class="chat-typing-dots">
+            <span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span>
+          </div>
+        </div>
+        <div class="chat-controls">
+          <button class="btn chat-next-btn">Next Message</button>
+          <button class="btn chat-all-btn">Play All</button>
+          <button class="btn chat-reset-btn">Replay</button>
+          <span class="chat-progress"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Screen 4: LLVM IR -->
+    <div class="screen animate-in">
+      <h2 class="screen-title">Meet LLVM IR: The Language Everything Becomes</h2>
+
+      <p>LLVM IR is the glue that holds the whole system together. Every frontend produces it; every backend consumes it. Here is the simplest possible example — a function that adds two numbers — with a line-by-line translation.</p>
+
+      <div class="translation-block animate-in">
+        <div class="translation-code">
+          <span class="translation-label">LLVM IR</span>
+          <pre><code>
+<span class="code-line"><span class="code-keyword">define</span> <span class="code-type">i32</span> <span class="code-function">@add</span>(<span class="code-type">i32</span> <span class="code-variable">%a</span>, <span class="code-type">i32</span> <span class="code-variable">%b</span>) {</span>
+<span class="code-line"><span class="code-property">entry</span>:</span>
+<span class="code-line">  <span class="code-variable">%result</span> = <span class="code-keyword">add</span> <span class="code-keyword">nsw</span> <span class="code-type">i32</span> <span class="code-variable">%a</span>, <span class="code-variable">%b</span></span>
+<span class="code-line">  <span class="code-keyword">ret</span> <span class="code-type">i32</span> <span class="code-variable">%result</span></span>
+<span class="code-line">}</span>
+          </code></pre>
+        </div>
+        <div class="translation-english">
+          <span class="translation-label">PLAIN ENGLISH</span>
+          <div class="translation-lines">
+            <p class="tl">Define a function named &ldquo;add&rdquo; that takes two 32-bit integers (<code>%a</code> and <code>%b</code>) and returns a 32-bit integer</p>
+            <p class="tl">Label for the first basic block — every function starts here</p>
+            <p class="tl">Add <code>%a</code> and <code>%b</code> together, store in a new variable <code>%result</code>. &ldquo;nsw&rdquo; means &ldquo;no signed overflow&rdquo; — the optimizer can use this for extra optimizations</p>
+            <p class="tl">Return <code>%result</code> as the function&apos;s output</p>
+            <p class="tl">End of function</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout callout-accent">
+        <div class="callout-icon">🎯</div>
+        <div class="callout-content">
+          <strong class="callout-title">Why IR Is the Key Insight</strong>
+          <p>Notice: no CPU registers, no memory addresses, no x86 opcodes. LLVM IR is completely target-independent — that is what lets one IR serve all hardware targets. The optimizer works here, in this clean space, without caring whether the code will eventually run on a laptop or a phone.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Screen 5: The Monorepo at a Glance + Quiz -->
+    <div class="screen animate-in">
+      <h2 class="screen-title">The LLVM Family</h2>
+
+      <p>LLVM is a monorepo containing several major subprojects. Each solves one piece of the compiler toolchain puzzle.</p>
+
+      <div class="pattern-cards">
+        <div class="pattern-card" style="border-top: 3px solid var(--color-actor-1)">
+          <div class="pattern-icon" style="background: var(--color-actor-1)">🔤</div>
+          <h4 class="pattern-title">clang</h4>
+          <p class="pattern-desc">C/C++/ObjC frontend — turns your source into LLVM IR</p>
+        </div>
+        <div class="pattern-card" style="border-top: 3px solid var(--color-actor-2)">
+          <div class="pattern-icon" style="background: var(--color-actor-2)">⚡</div>
+          <h4 class="pattern-title">llvm</h4>
+          <p class="pattern-desc">The core: IR optimizer + 15+ hardware backends</p>
+        </div>
+        <div class="pattern-card" style="border-top: 3px solid var(--color-actor-3)">
+          <div class="pattern-icon" style="background: var(--color-actor-3)">🔗</div>
+          <h4 class="pattern-title">lld</h4>
+          <p class="pattern-desc">The linker — combines object files 5-10x faster than GNU ld</p>
+        </div>
+        <div class="pattern-card" style="border-top: 3px solid #7B5EA7">
+          <div class="pattern-icon" style="background: #7B5EA7">🐛</div>
+          <h4 class="pattern-title">lldb</h4>
+          <p class="pattern-desc">The debugger — powers <code>lldb</code> in Xcode and VS Code</p>
+        </div>
+        <div class="pattern-card" style="border-top: 3px solid #C0392B">
+          <div class="pattern-icon" style="background: #C0392B">🤖</div>
+          <h4 class="pattern-title">mlir</h4>
+          <p class="pattern-desc">Multi-level IR — the framework powering AI compilers</p>
+        </div>
+        <div class="pattern-card" style="border-top: 3px solid #1A7A4A">
+          <div class="pattern-icon" style="background: #1A7A4A">🛡️</div>
+          <h4 class="pattern-title">compiler-rt</h4>
+          <p class="pattern-desc">Runtime libraries: sanitizers, profiling, fuzzing</p>
+        </div>
+      </div>
+
+      <div class="quiz-container" id="quiz-module1">
+
+        <div class="quiz-question-block"
+             data-correct="option-b"
+             data-explanation-right="Exactly! ZipLang implements the Frontend — it parses source code and emits LLVM IR. That is precisely what the frontend tier does."
+             data-explanation-wrong="Not quite. A new language that compiles to LLVM IR is implementing the Frontend tier — the part that reads source code and produces IR. The Optimizer and Backend already exist and ZipLang gets them for free.">
+          <h3 class="quiz-question">A new language called ZipLang compiles to LLVM IR. Which of the 3 LLVM tiers does ZipLang implement?</h3>
+          <div class="quiz-options">
+            <button class="quiz-option" data-value="option-a" onclick="selectOption(this)">
+              <div class="quiz-option-radio"></div><span>The Optimizer — it improves IR regardless of source language</span>
+            </button>
+            <button class="quiz-option" data-value="option-b" onclick="selectOption(this)">
+              <div class="quiz-option-radio"></div><span>The Frontend — it parses ZipLang source code and emits LLVM IR</span>
+            </button>
+            <button class="quiz-option" data-value="option-c" onclick="selectOption(this)">
+              <div class="quiz-option-radio"></div><span>The Backend — it translates IR to machine code for a specific CPU</span>
+            </button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <div class="quiz-question-block"
+             data-correct="option-b"
+             data-explanation-right="Correct! Both C++ and Rust frontends emit the same LLVM IR, so the single Optimizer tier serves both languages automatically. This is the core architectural insight of LLVM."
+             data-explanation-wrong="Not quite. The key is that both C++ and Rust compile to the same LLVM IR. Because the Optimizer only works on IR (not on source code), one optimizer automatically handles every language that produces IR.">
+          <h3 class="quiz-question">Your team wants the same optimizer to work for both C++ and Rust. What LLVM design makes this possible?</h3>
+          <div class="quiz-options">
+            <button class="quiz-option" data-value="option-a" onclick="selectOption(this)">
+              <div class="quiz-option-radio"></div><span>A shared standard library used by both languages</span>
+            </button>
+            <button class="quiz-option" data-value="option-b" onclick="selectOption(this)">
+              <div class="quiz-option-radio"></div><span>LLVM IR as a common intermediate language — both frontends emit the same IR</span>
+            </button>
+            <button class="quiz-option" data-value="option-c" onclick="selectOption(this)">
+              <div class="quiz-option-radio"></div><span>A shared parser that understands both C++ and Rust syntax</span>
+            </button>
+            <button class="quiz-option" data-value="option-d" onclick="selectOption(this)">
+              <div class="quiz-option-radio"></div><span>Shared runtime memory management between the two languages</span>
+            </button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <div class="quiz-question-block"
+             data-correct="option-c"
+             data-explanation-right="Correct! The bug is target-specific — it appears on ARM but not x86. Target-specific behavior lives in the Backend, which handles instruction selection, register allocation, and code generation for each CPU. Start your investigation there."
+             data-explanation-wrong="Think about which tier is responsible for target-specific behavior. The Frontend knows the source language; the Optimizer is target-independent. Only the Backend knows about ARM vs x86 differences — so a bug that appears only on ARM points to the ARM backend.">
+          <h3 class="quiz-question">An optimization produces wrong output on ARM but correct output on x86. Which LLVM tier do you investigate first?</h3>
+          <div class="quiz-options">
+            <button class="quiz-option" data-value="option-a" onclick="selectOption(this)">
+              <div class="quiz-option-radio"></div><span>The Frontend (Clang) — it produced the original IR</span>
+            </button>
+            <button class="quiz-option" data-value="option-b" onclick="selectOption(this)">
+              <div class="quiz-option-radio"></div><span>The Optimizer — it ran transformations on the IR</span>
+            </button>
+            <button class="quiz-option" data-value="option-c" onclick="selectOption(this)">
+              <div class="quiz-option-radio"></div><span>The Backend — the bug is target-specific, pointing to ARM instruction selection or register allocation</span>
+            </button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <button class="quiz-check-btn" onclick="checkQuiz('quiz-module1')">Check Answers</button>
+        <button class="quiz-reset-btn" onclick="resetQuiz('quiz-module1')">Try Again</button>
+      </div>
+    </div>
+
+  </div>
+</section>

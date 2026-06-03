@@ -1,0 +1,393 @@
+<section class="module module-even" id="module-5">
+  <div class="module-content">
+
+    <!-- Screen 1: The Translation Problem -->
+    <div class="screen" id="module-5-screen-1">
+      <div class="screen-inner">
+        <div class="module-tag" style="background: #2A7B9B">Module 5 · The Backend</div>
+        <h2 class="screen-headline">From Abstract to Concrete</h2>
+        <p class="screen-intro">Think of a film director adapting a screenplay. The script says "character enters room, picks up gun, shoots" — it is intentionally abstract. The director has to decide where every camera goes, which lens to use, how to block the actors: all the physical, camera-specific decisions the script left open. LLVM's backend does the same thing: it takes abstract IR and makes every hardware-specific decision the frontend and optimizer were careful never to bake in.</p>
+        <p class="screen-intro">The same addition looks completely different on each processor. The backend handles every translation.</p>
+
+        <div class="translation-block animate-in">
+          <div class="translation-code">
+            <span class="translation-label">THREE FORMS</span>
+            <pre><code><span class="code-line"><span class="code-comment">; LLVM IR (abstract — no hardware)</span></span>
+<span class="code-line"><span class="code-variable">%result</span> = <span class="code-keyword">add</span> <span class="code-type">i32</span> <span class="code-variable">%a</span>, <span class="code-variable">%b</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-comment">; x86 assembly (concrete — Intel/AMD)</span></span>
+<span class="code-line"><span class="code-keyword">addl</span> <span class="code-variable">%ecx</span>, <span class="code-variable">%eax</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-comment">; ARM assembly (concrete — phones/Apple Silicon)</span></span>
+<span class="code-line"><span class="code-keyword">ADD</span> <span class="code-variable">r0</span>, <span class="code-variable">r0</span>, <span class="code-variable">r1</span></span></code></pre>
+          </div>
+          <div class="translation-english">
+            <span class="translation-label">PLAIN ENGLISH</span>
+            <div class="translation-lines">
+              <p class="tl"><strong><code>%result = add i32 %a, %b</code></strong> — LLVM IR: abstract addition. No registers. No opcodes. Just: add two 32-bit integers. Target-independent.</p>
+              <p class="tl"><strong><code>addl %ecx, %eax</code></strong> — x86: add the value in register ECX to register EAX, storing the result in EAX. The backend chose these specific registers.</p>
+              <p class="tl"><strong><code>ADD r0, r0, r1</code></strong> — ARM: add registers r0 and r1, store in r0. Different instruction set, same semantics. LLVM's backend handles the translation for each target.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="callout" style="border-left-color: #2A7B9B">
+          <strong>The key insight:</strong> The backend's job is to make these hardware-specific decisions: which registers, which instruction encoding, which instruction order. The frontend and optimizer never need to worry about these details — that is the power of the 3-tier design.
+        </div>
+      </div>
+    </div>
+
+    <!-- Screen 2: The Three Backend Stages -->
+    <div class="screen" id="module-5-screen-2">
+      <div class="screen-inner">
+        <div class="module-tag" style="background: #2A7B9B">Module 5 · The Backend</div>
+        <h2 class="screen-headline">Three Stages from IR to Machine Code</h2>
+        <p class="screen-intro">The backend does not translate IR to machine code in one step. It passes the program through three distinct intermediate representations, each one closer to real hardware. Step through the pipeline below to see how each stage transforms the program.</p>
+
+        <div class="flow-animation" data-steps='[
+          {"highlight":"flow-actor-1","label":"LLVM IR enters the backend: abstract typed operations, no hardware registers"},
+          {"highlight":"flow-actor-1","label":"Instruction Selector begins translating IR to SelectionDAG","packet":true,"from":"actor-1","to":"actor-2"},
+          {"highlight":"flow-actor-2","label":"SelectionDAG: each IR instruction becomes an SDNode in a directed acyclic graph"},
+          {"highlight":"flow-actor-2","label":"Pattern matcher maps DAG nodes to target machine instructions (via TableGen .td rules)","packet":true,"from":"actor-2","to":"actor-3"},
+          {"highlight":"flow-actor-3","label":"MachineInstr: concrete opcodes (X86::ADD32rr), virtual registers assigned"},
+          {"highlight":"flow-actor-3","label":"Register Allocator assigns virtual registers to physical CPU registers. Spills to stack if needed.","packet":true,"from":"actor-3","to":"actor-4"},
+          {"highlight":"flow-actor-4","label":"Machine Code Emitter encodes instructions to bytes. Done: binary ready for the CPU."}
+        ]'>
+          <div class="flow-actors">
+            <div class="flow-actor" id="flow-actor-1">
+              <div class="flow-actor-icon" style="background: #2A7B9B">IR</div>
+              <span>LLVM IR</span>
+            </div>
+            <div class="flow-actor" id="flow-actor-2">
+              <div class="flow-actor-icon" style="background: #2A7B9B">DAG</div>
+              <span><span class="term" data-definition="Selection Directed Acyclic Graph — an intermediate representation used inside the LLVM backend. IR instructions become nodes in the DAG, and pattern-matching rules map these nodes to target machine instructions.">SelectionDAG</span></span>
+            </div>
+            <div class="flow-actor" id="flow-actor-3">
+              <div class="flow-actor-icon" style="background: #2A7B9B">MI</div>
+              <span><span class="term" data-definition="A concrete machine instruction with a target-specific opcode (like X86::ADD32rr), explicit operands, and registers. Unlike LLVM IR, MachineInstrs are fully hardware-specific.">MachineInstr</span></span>
+            </div>
+            <div class="flow-actor" id="flow-actor-4">
+              <div class="flow-actor-icon" style="background: #2A7B9B">MC</div>
+              <span>Machine Code</span>
+            </div>
+          </div>
+          <div class="flow-packet" id="flow-packet"></div>
+          <div class="flow-step-label" id="flow-label">Click Next Step to trace the backend pipeline</div>
+          <div class="flow-controls">
+            <button class="btn flow-next-btn" style="background: #2A7B9B">Next Step</button>
+            <button class="btn flow-reset-btn">Restart</button>
+            <span class="flow-progress"></span>
+          </div>
+        </div>
+
+        <div class="callout" style="border-left-color: #2A7B9B">
+          <strong>Interview shorthand:</strong> IR &rarr; <span class="term" data-definition="Selection Directed Acyclic Graph — an intermediate representation used inside the LLVM backend. IR instructions become nodes in the DAG, and pattern-matching rules map these nodes to target machine instructions.">SelectionDAG</span> &rarr; <span class="term" data-definition="A concrete machine instruction with a target-specific opcode (like X86::ADD32rr), explicit operands, and registers. Unlike LLVM IR, MachineInstrs are fully hardware-specific.">MachineInstr</span> (virtual regs) &rarr; Register Allocation &rarr; Machine Code. If you can explain each arrow, you understand the backend.
+        </div>
+      </div>
+    </div>
+
+    <!-- Screen 3: SelectionDAG — The Pattern Matching Engine -->
+    <div class="screen" id="module-5-screen-3">
+      <div class="screen-inner">
+        <div class="module-tag" style="background: #2A7B9B">Module 5 · The Backend</div>
+        <h2 class="screen-headline">How the Backend Matches Patterns to Instructions</h2>
+        <p class="screen-intro">The <span class="term" data-definition="Selection Directed Acyclic Graph — an intermediate representation used inside the LLVM backend. IR instructions become nodes in the DAG, and pattern-matching rules map these nodes to target machine instructions.">SelectionDAG</span> is a graph where each node represents one computation — an add, a load, a branch. LLVM uses it because the graph structure makes it easy to see which computations depend on which others, and to apply <span class="term" data-definition="LLVM's domain-specific language for describing target instruction sets and register files. You write .td files; LLVM's TableGen tool generates the C++ code for pattern matching and instruction encoding.">TableGen</span>-generated pattern rules that map DAG subgraphs to real machine instructions. Watch the pipeline pass an addition through the system.</p>
+
+        <div class="chat-window" id="module5-chat">
+          <div class="chat-messages">
+
+            <div class="chat-message" data-msg="0" data-sender="ir" style="display:none">
+              <div class="chat-avatar" style="background: var(--color-actor-1, #2A7B9B)">IR</div>
+              <div class="chat-bubble">
+                <span class="chat-sender" style="color: var(--color-actor-1, #2A7B9B)">LLVM IR</span>
+                <p>Sending you: <code>%c = add i32 %a, %b</code>. It is a 32-bit integer add with two operands.</p>
+              </div>
+            </div>
+
+            <div class="chat-message" data-msg="1" data-sender="dag" style="display:none">
+              <div class="chat-avatar" style="background: var(--color-actor-2, #2A7B9B)">DAG</div>
+              <div class="chat-bubble">
+                <span class="chat-sender" style="color: var(--color-actor-2, #2A7B9B)">SelectionDAG</span>
+                <p>Built a <span class="term" data-definition="Directed Acyclic Graph — a graph where nodes are connected by directed edges and there are no cycles. Used in LLVM to represent computations where results flow from producers to consumers without loops.">DAG</span> node: <code>ISD::ADD</code> with two input SDValues. Type: <code>i32</code>. This maps cleanly to a machine add.</p>
+              </div>
+            </div>
+
+            <div class="chat-message" data-msg="2" data-sender="isel" style="display:none">
+              <div class="chat-avatar" style="background: var(--color-actor-3, #2A7B9B)">ISEL</div>
+              <div class="chat-bubble">
+                <span class="chat-sender" style="color: var(--color-actor-3, #2A7B9B)">Instruction Selector</span>
+                <p>Pattern matched! On x86 this is <code>X86::ADD32rr</code>. Assigned <span class="term" data-definition="A placeholder register used during compilation before physical hardware registers are assigned. Virtual registers are unlimited in number; register allocation maps them to the fixed set of physical CPU registers.">virtual registers</span>: <code>%vr1 = %a</code>, <code>%vr2 = %b</code>. Output: <code>%vr3</code>.</p>
+              </div>
+            </div>
+
+            <div class="chat-message" data-msg="3" data-sender="regalloc" style="display:none">
+              <div class="chat-avatar" style="background: var(--color-actor-4, #2A7B9B)">RA</div>
+              <div class="chat-bubble">
+                <span class="chat-sender" style="color: var(--color-actor-4, #2A7B9B)">Register Allocator</span>
+                <p>Mapping virtual to physical: <code>%vr1</code> to EAX, <code>%vr2</code> to ECX, <code>%vr3</code> to EAX. Final instruction: <code>addl %ecx, %eax</code>.</p>
+              </div>
+            </div>
+
+            <div class="chat-message" data-msg="4" data-sender="mc" style="display:none">
+              <div class="chat-avatar" style="background: #555">MC</div>
+              <div class="chat-bubble">
+                <span class="chat-sender" style="color: #555">Machine Code</span>
+                <p>Encoded to bytes: <code>0x01 0xC8</code>. Done.</p>
+              </div>
+            </div>
+
+          </div>
+
+          <div class="chat-typing" style="display:none">
+            <div class="chat-avatar" id="module5-chat-typing-avatar" style="background: #2A7B9B">?</div>
+            <div class="chat-typing-dots">
+              <span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span>
+            </div>
+          </div>
+
+          <div class="chat-controls">
+            <button class="btn chat-next-btn" style="background: #2A7B9B">Next Message</button>
+            <button class="btn chat-all-btn">Play All</button>
+            <button class="btn chat-reset-btn">Replay</button>
+            <span class="chat-progress"></span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Screen 4: Register Allocation -->
+    <div class="screen" id="module-5-screen-4">
+      <div class="screen-inner">
+        <div class="module-tag" style="background: #2A7B9B">Module 5 · The Backend</div>
+        <h2 class="screen-headline">The Hardest Part: Assigning Registers</h2>
+        <p class="screen-intro"><span class="term" data-definition="The compiler phase that assigns virtual registers to physical CPU registers. Because CPUs have a small fixed number of registers, this is a constrained assignment problem.">Register allocation</span> is the process of mapping an unlimited supply of <span class="term" data-definition="A placeholder register used during compilation before physical hardware registers are assigned. Virtual registers are unlimited in number; register allocation maps them to the fixed set of physical CPU registers.">virtual registers</span> to a small, fixed set of physical CPU registers — for example, x86-64 has only 16 general-purpose registers. When more values are simultaneously live than there are physical registers, the allocator must decide which values to evict to memory.</p>
+
+        <div class="pattern-cards">
+
+          <div class="pattern-card" style="border-top: 3px solid #2A7B9B">
+            <div class="pattern-icon" style="background: #2A7B9B; color: #fff; font-size: 1.4rem; border-radius: 8px; width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; margin-bottom: 0.75rem;">VR</div>
+            <h4 class="pattern-title">Virtual Registers</h4>
+            <p class="pattern-desc">LLVM IR and early <span class="term" data-definition="A concrete machine instruction with a target-specific opcode (like X86::ADD32rr), explicit operands, and registers. Unlike LLVM IR, MachineInstrs are fully hardware-specific.">MachineInstr</span> use unlimited <span class="term" data-definition="A placeholder register used during compilation before physical hardware registers are assigned. Virtual registers are unlimited in number; register allocation maps them to the fixed set of physical CPU registers.">virtual registers</span>: <code>%vr0</code>, <code>%vr1</code>, <code>%vr2</code>, ... The optimizer can create as many as it needs without worrying about hardware limits.</p>
+          </div>
+
+          <div class="pattern-card" style="border-top: 3px solid #2A7B9B">
+            <div class="pattern-icon" style="background: #2A7B9B; color: #fff; font-size: 1.4rem; border-radius: 8px; width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; margin-bottom: 0.75rem;">RA</div>
+            <h4 class="pattern-title">Register Allocation</h4>
+            <p class="pattern-desc">The allocator assigns each <span class="term" data-definition="A placeholder register used during compilation before physical hardware registers are assigned. Virtual registers are unlimited in number; register allocation maps them to the fixed set of physical CPU registers.">virtual register</span> to a physical register. This is a graph-coloring problem: two values that are both "live" at the same time cannot share a register.</p>
+          </div>
+
+          <div class="pattern-card" style="border-top: 3px solid #2A7B9B">
+            <div class="pattern-icon" style="background: #2A7B9B; color: #fff; font-size: 1.4rem; border-radius: 8px; width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; margin-bottom: 0.75rem;">SP</div>
+            <h4 class="pattern-title">Register Spilling</h4>
+            <p class="pattern-desc">When there are more live values than physical registers, a value is <span class="term" data-definition="Writing a register value to the stack (memory) because all physical registers are occupied. The value is loaded back from the stack when needed. Spilling is slow and compilers try to minimize it.">spilled</span> to the stack. The allocator inserts a store before its last use and a load before its next use. <span class="term" data-definition="Writing a register value to the stack (memory) because all physical registers are occupied. The value is loaded back from the stack when needed. Spilling is slow and compilers try to minimize it.">Spilling</span> is expensive — the goal is to minimize it.</p>
+          </div>
+
+        </div>
+
+        <div class="callout" style="border-left-color: #2A7B9B">
+          <strong>AHA!</strong> <span class="term" data-definition="The compiler phase that assigns virtual registers to physical CPU registers. Because CPUs have a small fixed number of registers, this is a constrained assignment problem.">Register allocation</span> is NP-complete in theory, but LLVM uses fast heuristics (linear scan, greedy) that work well in practice. Interview tip: "<span class="term" data-definition="Writing a register value to the stack (memory) because all physical registers are occupied. The value is loaded back from the stack when needed. Spilling is slow and compilers try to minimize it.">spilling</span>" means writing a register value to memory because you ran out of registers.
+        </div>
+      </div>
+    </div>
+
+    <!-- Screen 5: The Target Zoo + Quiz -->
+    <div class="screen" id="module-5-screen-5">
+      <div class="screen-inner">
+        <div class="module-tag" style="background: #2A7B9B">Module 5 · The Backend</div>
+        <h2 class="screen-headline">LLVM Supports 15+ Hardware Targets</h2>
+        <p class="screen-intro">Because the backend is cleanly separated from the IR and optimizer, adding a new hardware target means implementing a well-defined set of target-specific files — without touching the frontend or optimizer at all. Here are the major targets shipping today.</p>
+
+        <div class="pattern-cards" style="grid-template-columns: repeat(3, 1fr)">
+
+          <div class="pattern-card" style="border-top: 3px solid #2A7B9B">
+            <div class="pattern-icon" style="font-size: 1.8rem; margin-bottom: 0.5rem;">💻</div>
+            <h4 class="pattern-title">X86</h4>
+            <p class="pattern-desc">Intel/AMD laptops, servers, cloud. The most mature LLVM backend.</p>
+          </div>
+
+          <div class="pattern-card" style="border-top: 3px solid #2A7B9B">
+            <div class="pattern-icon" style="font-size: 1.8rem; margin-bottom: 0.5rem;">📱</div>
+            <h4 class="pattern-title">AArch64</h4>
+            <p class="pattern-desc">Apple Silicon, AWS Graviton, Android phones. 64-bit ARM. The <span class="term" data-definition="Instruction Set Architecture — the specification of all instructions a CPU can execute, along with their encoding, operands, and semantics. x86, ARM, and RISC-V are different ISAs.">ISA</span> behind modern mobile and edge computing.</p>
+          </div>
+
+          <div class="pattern-card" style="border-top: 3px solid #2A7B9B">
+            <div class="pattern-icon" style="font-size: 1.8rem; margin-bottom: 0.5rem;">🎮</div>
+            <h4 class="pattern-title">AMDGPU</h4>
+            <p class="pattern-desc">AMD graphics cards. Used by ROCm, HIP, and OpenCL workloads.</p>
+          </div>
+
+          <div class="pattern-card" style="border-top: 3px solid #2A7B9B">
+            <div class="pattern-icon" style="font-size: 1.8rem; margin-bottom: 0.5rem;">🤖</div>
+            <h4 class="pattern-title">NVPTX</h4>
+            <p class="pattern-desc">NVIDIA GPUs via PTX. LLVM generates PTX for CUDA kernels compiled through Clang.</p>
+          </div>
+
+          <div class="pattern-card" style="border-top: 3px solid #2A7B9B">
+            <div class="pattern-icon" style="font-size: 1.8rem; margin-bottom: 0.5rem;">🌐</div>
+            <h4 class="pattern-title">WebAssembly</h4>
+            <p class="pattern-desc">Run compiled code in browsers and servers. Portable, sandboxed, and fast.</p>
+          </div>
+
+          <div class="pattern-card" style="border-top: 3px solid #2A7B9B">
+            <div class="pattern-icon" style="font-size: 1.8rem; margin-bottom: 0.5rem;">⚙️</div>
+            <h4 class="pattern-title">RISC-V</h4>
+            <p class="pattern-desc">Open <span class="term" data-definition="Instruction Set Architecture — the specification of all instructions a CPU can execute, along with their encoding, operands, and semantics. x86, ARM, and RISC-V are different ISAs.">ISA</span>. Growing fast in embedded, HPC, and custom silicon.</p>
+          </div>
+
+        </div>
+
+        <p class="screen-intro" style="margin-top: 1.5rem">Adding LLVM support for a new chip means implementing this directory of files — nothing more, nothing less.</p>
+
+        <div class="file-tree">
+          <div class="ft-folder open">
+            <span class="ft-name">llvm/lib/Target/MyChip/</span>
+            <span class="ft-desc">Your new hardware target</span>
+            <div class="ft-children">
+              <div class="ft-file">
+                <span class="ft-name">MyChipTargetMachine.cpp</span>
+                <span class="ft-desc">Describes the target: endianness, data layout, subtargets</span>
+              </div>
+              <div class="ft-file">
+                <span class="ft-name">MyChipInstrInfo.td</span>
+                <span class="ft-desc"><span class="term" data-definition="LLVM's domain-specific language for describing target instruction sets and register files. You write .td files; LLVM's TableGen tool generates the C++ code for pattern matching and instruction encoding.">TableGen</span>: instruction definitions and pattern rules</span>
+              </div>
+              <div class="ft-file">
+                <span class="ft-name">MyChipRegisterInfo.td</span>
+                <span class="ft-desc"><span class="term" data-definition="LLVM's domain-specific language for describing target instruction sets and register files. You write .td files; LLVM's TableGen tool generates the C++ code for pattern matching and instruction encoding.">TableGen</span>: register file definition</span>
+              </div>
+              <div class="ft-file">
+                <span class="ft-name">MyChipISelLowering.cpp</span>
+                <span class="ft-desc">How high-level IR ops lower to <span class="term" data-definition="Selection Directed Acyclic Graph — an intermediate representation used inside the LLVM backend. IR instructions become nodes in the DAG, and pattern-matching rules map these nodes to target machine instructions.">DAG</span> nodes. Also handles <span class="term" data-definition="Rules for how function arguments are passed and return values are returned: which registers hold arguments, which registers must be saved across calls, how the stack is organized. Different ABIs have different conventions.">calling convention</span> and <span class="term" data-definition="Application Binary Interface — the low-level contract between compiled code and the operating system or other code: calling conventions, data layout, object file format. Getting ABI right is critical for interoperability.">ABI</span> details.</span>
+              </div>
+              <div class="ft-file">
+                <span class="ft-name">MyChipAsmPrinter.cpp</span>
+                <span class="ft-desc">Emits assembly text output for debugging and human inspection</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quiz -->
+        <div class="quiz-container" id="quiz-module5" style="margin-top: 2rem">
+
+          <h3 class="quiz-heading" style="color: #2A7B9B">Module 5 Quiz</h3>
+
+          <!-- Q1 -->
+          <div class="quiz-question-block"
+               data-correct="option-b"
+               data-explanation-right="Correct! The IR first becomes a SelectionDAG, then pattern matching produces MachineInstrs with virtual registers, then register allocation assigns physical registers, then encoding produces machine code bytes."
+               data-explanation-wrong="Not quite. The correct order is: IR → SelectionDAG → MachineInstr (with virtual registers) → Register Allocation → Machine Code. The SelectionDAG comes before MachineInstr, not after.">
+            <h3 class="quiz-question">Q1 (Tracing): The IR instruction <code>%c = add i32 %a, %b</code> on x86 goes through which sequence of backend stages?</h3>
+            <div class="quiz-options">
+              <button class="quiz-option" data-value="option-a" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>IR → MachineInstr → SelectionDAG → Machine Code</span>
+              </button>
+              <button class="quiz-option" data-value="option-b" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>IR → SelectionDAG → MachineInstr (with virtual regs) → Register Allocation → Machine Code</span>
+              </button>
+              <button class="quiz-option" data-value="option-c" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>IR → Register Allocation → SelectionDAG → Machine Code</span>
+              </button>
+              <button class="quiz-option" data-value="option-d" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>IR → Machine Code directly (LLVM IR maps 1-to-1 to machine instructions)</span>
+              </button>
+            </div>
+            <div class="quiz-feedback"></div>
+          </div>
+
+          <!-- Q2 -->
+          <div class="quiz-question-block"
+               data-correct="option-b"
+               data-explanation-right="Correct! Virtual registers are a direct continuation of the SSA infinite-name model. Decoupling this phase from physical register constraints simplifies all the backend passes that run before register allocation."
+               data-explanation-wrong="Not quite. Virtual registers exist to decouple IR's unlimited-name SSA model from the hardware's limited physical registers, letting all backend passes work freely before the constraint is imposed.">
+            <h3 class="quiz-question">Q2 (Architecture): Why does LLVM use virtual registers in MachineInstr before doing register allocation?</h3>
+            <div class="quiz-options">
+              <button class="quiz-option" data-value="option-a" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Virtual registers are faster to execute on the CPU</span>
+              </button>
+              <button class="quiz-option" data-value="option-b" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Because IR uses SSA form with unlimited names — virtual registers let backend passes work freely before the hardware constraint of limited physical registers is imposed</span>
+              </button>
+              <button class="quiz-option" data-value="option-c" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Virtual registers are required by the x86 ABI</span>
+              </button>
+              <button class="quiz-option" data-value="option-d" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>The linker requires virtual registers in object files</span>
+              </button>
+            </div>
+            <div class="quiz-feedback"></div>
+          </div>
+
+          <!-- Q3 -->
+          <div class="quiz-question-block"
+               data-correct="option-c"
+               data-explanation-right="Correct! Target-specific bugs live in the backend. Instruction selection, calling conventions, and ABI differences between x86 and ARM are the most common sources of target-specific miscompilation."
+               data-explanation-wrong="Not quite. If IR looks correct after optimization, the bug is downstream — most likely in the ARM backend's instruction selection or calling convention lowering, since x86 and ARM have very different ABIs.">
+            <h3 class="quiz-question">Q3 (Debugging): Your code works correctly on x86 but crashes on ARM. The IR looks correct after optimization. Which backend phase do you suspect first?</h3>
+            <div class="quiz-options">
+              <button class="quiz-option" data-value="option-a" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>The LLVM IR optimizer (GVN or InstCombine)</span>
+              </button>
+              <button class="quiz-option" data-value="option-b" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>The Clang frontend (AST parsing)</span>
+              </button>
+              <button class="quiz-option" data-value="option-c" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>The ARM backend's instruction selection or <span class="term" data-definition="Rules for how function arguments are passed and return values are returned: which registers hold arguments, which registers must be saved across calls, how the stack is organized. Different ABIs have different conventions.">calling convention</span> lowering</span>
+              </button>
+              <button class="quiz-option" data-value="option-d" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>The linker (LLD)</span>
+              </button>
+            </div>
+            <div class="quiz-feedback"></div>
+          </div>
+
+          <!-- Q4 -->
+          <div class="quiz-question-block"
+               data-correct="option-b"
+               data-explanation-right="Correct! The TargetMachine and instruction definitions (TableGen .td files) are the foundation. Everything else — register allocation, lowering, assembly printing — builds on these descriptions."
+               data-explanation-wrong="Not quite. Adding a new target starts with the TargetMachine and TableGen instruction definitions. The frontend and optimizer do not need to change — that is the whole point of LLVM's layered design.">
+            <h3 class="quiz-question">Q4 (Scenario): Your team is adding LLVM support for a new AI accelerator chip. Which file is the most important first step?</h3>
+            <div class="quiz-options">
+              <button class="quiz-option" data-value="option-a" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Modifying the Clang frontend to understand the new syntax</span>
+              </button>
+              <button class="quiz-option" data-value="option-b" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Implementing <code>MyChipTargetMachine.cpp</code> and <code>MyChipInstrInfo.td</code> to describe the <span class="term" data-definition="Instruction Set Architecture — the specification of all instructions a CPU can execute, along with their encoding, operands, and semantics. x86, ARM, and RISC-V are different ISAs.">ISA</span></span>
+              </button>
+              <button class="quiz-option" data-value="option-c" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Modifying the IR optimizer to generate chip-specific IR</span>
+              </button>
+              <button class="quiz-option" data-value="option-d" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Writing a new linker for the chip format</span>
+              </button>
+            </div>
+            <div class="quiz-feedback"></div>
+          </div>
+
+          <button class="quiz-check-btn" onclick="checkQuiz('quiz-module5')" style="background: #2A7B9B">Check Answers</button>
+          <button class="quiz-reset-btn" onclick="resetQuiz('quiz-module5')">Try Again</button>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</section>

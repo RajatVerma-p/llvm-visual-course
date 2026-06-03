@@ -1,0 +1,509 @@
+<section class="module module-even" id="module-7">
+  <div class="module-content">
+
+    <!-- Screen 1: The 5 Themes -->
+    <div class="screen animate-in">
+      <h2 class="screen-title">Every LLVM Interview Question Falls Into One of Five Themes</h2>
+
+      <p>You have now seen LLVM end-to-end — Frontend, IR, Optimizer, Backend, Ecosystem. Think of this module as a flight simulator: you have trained on every system of the aircraft across the previous six modules, and now you are in the cockpit running emergency scenarios until your responses are automatic.</p>
+
+      <p>The key insight that separates prepared candidates from unprepared ones: <strong>every LLVM interview question maps to exactly one of five themes</strong>. Identify the theme first, then reach for the vocabulary that lives there.</p>
+
+      <div class="pattern-cards">
+        <div class="pattern-card" style="border-top: 3px solid var(--color-actor-1)">
+          <div class="pattern-icon" style="background: var(--color-actor-1)">T1</div>
+          <h4 class="pattern-title">Theme 1: Architecture</h4>
+          <p class="pattern-desc">The 3-tier design (Frontend/Optimizer/Backend) and why <span class="term" data-definition="LLVM Intermediate Representation — a typed, SSA-form, target-independent text representation that acts as the shared language between every frontend and the optimizer/backend.">LLVM IR</span> is the key abstraction.</p>
+          <p class="pattern-desc" style="font-size: var(--text-xs); color: var(--color-text-muted); margin-top: var(--space-2);">Questions: What is LLVM? Why separate frontend from optimizer?</p>
+        </div>
+        <div class="pattern-card" style="border-top: 3px solid var(--color-actor-2)">
+          <div class="pattern-icon" style="background: var(--color-actor-2)">T2</div>
+          <h4 class="pattern-title">Theme 2: SSA &amp; LLVM IR</h4>
+          <p class="pattern-desc"><span class="term" data-definition="Static Single Assignment — a property of IR where every variable is assigned exactly once and every use is dominated by its definition. Enables fast, simple dataflow analyses.">SSA form</span>, <span class="term" data-definition="A special IR instruction that selects a value based on which predecessor basic block was executed last. PHI nodes are how SSA merges values from different control-flow paths at a join point.">PHI nodes</span>, the IR type system, and how to read LLVM IR.</p>
+          <p class="pattern-desc" style="font-size: var(--text-xs); color: var(--color-text-muted); margin-top: var(--space-2);">Questions: What is SSA? What is a PHI node? What does <code>define i32 @f()</code> mean?</p>
+        </div>
+        <div class="pattern-card" style="border-top: 3px solid var(--color-actor-3)">
+          <div class="pattern-icon" style="background: var(--color-actor-3)">T3</div>
+          <h4 class="pattern-title">Theme 3: Pass Pipeline</h4>
+          <p class="pattern-desc">PassManager, analysis invalidation, FunctionPass vs ModulePass. The new PassManager architecture and how analyses are cached.</p>
+          <p class="pattern-desc" style="font-size: var(--text-xs); color: var(--color-text-muted); margin-top: var(--space-2);">Questions: How does the new PassManager work? What are PreservedAnalyses?</p>
+        </div>
+        <div class="pattern-card" style="border-top: 3px solid var(--color-actor-4)">
+          <div class="pattern-icon" style="background: var(--color-actor-4)">T4</div>
+          <h4 class="pattern-title">Theme 4: Backend</h4>
+          <p class="pattern-desc"><span class="term" data-definition="A directed acyclic graph data structure used during instruction selection. Each node represents an operation (add, load, branch), and edges represent data and chain dependencies between operations.">SelectionDAG</span>, instruction selection, <span class="term" data-definition="An algorithm for assigning colors (or registers) to nodes (or variables) in a graph such that no two adjacent nodes share a color. Register allocation reduces to graph coloring: two live values that overlap cannot share a register.">register allocation</span>, spilling.</p>
+          <p class="pattern-desc" style="font-size: var(--text-xs); color: var(--color-text-muted); margin-top: var(--space-2);">Questions: What is a SelectionDAG? What is register spilling?</p>
+        </div>
+        <div class="pattern-card" style="border-top: 3px solid var(--color-actor-5)">
+          <div class="pattern-icon" style="background: var(--color-actor-5)">T5</div>
+          <h4 class="pattern-title">Theme 5: Practical</h4>
+          <p class="pattern-desc">Debugging <span class="term" data-definition="A bug where the compiler produces code that computes the wrong answer — not a crash, but incorrect behavior. Caused by incorrect optimizations or code generation. Hard to find because the C++ source looks correct.">miscompilations</span>, reading IR, using <code>opt</code>/<span class="term" data-definition="An LLVM tool that takes a crash-reproducing IR file and a test script, then automatically removes IR constructs that are not required to reproduce the crash. Produces the smallest possible reproducer.">llvm-reduce</span>.</p>
+          <p class="pattern-desc" style="font-size: var(--text-xs); color: var(--color-text-muted); margin-top: var(--space-2);">Questions: How do you debug a wrong-code optimization? What does <code>opt -passes=</code> do?</p>
+        </div>
+      </div>
+
+      <div class="callout callout-accent">
+        <div class="callout-icon">&#9193;</div>
+        <div class="callout-content">
+          <strong class="callout-title">The Map to This Course</strong>
+          <p>The themes map directly to the modules you just completed: Theme 1 = Module 1, Theme 2 = Module 3, Theme 3 = Module 4, Theme 4 = Module 5, Theme 5 = Modules 5 and 6. When a question arrives in an interview, identify its theme first — then reach for the right vocabulary.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Screen 2: The PHI Node Hero -->
+    <div class="screen animate-in">
+      <h2 class="screen-title">The Most-Asked IR Question: What Is a PHI Node?</h2>
+
+      <p>A PHI node is LLVM IR's way of merging values from different control-flow paths in SSA form. It appears at every point where two branches reconverge, and it answers: "which value should I use, depending on how I got here?"</p>
+
+      <p>Below is <code>int x = cond ? a : b;</code> — the simplest possible branching expression — translated line-by-line into LLVM IR and then into plain English.</p>
+
+      <div class="translation-block animate-in" style="margin: var(--space-10) 0; box-shadow: var(--shadow-lg);">
+        <div class="translation-code">
+          <span class="translation-label">LLVM IR</span>
+          <pre><code><span class="code-line"><span class="code-comment">; C++:  int x = cond ? a : b;</span></span>
+<span class="code-line"><span class="code-comment">; LLVM IR:</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-keyword">define</span> <span class="code-type">i32</span> <span class="code-function">@ternary</span>(<span class="code-type">i1</span> <span class="code-variable">%cond</span>, <span class="code-type">i32</span> <span class="code-variable">%a</span>, <span class="code-type">i32</span> <span class="code-variable">%b</span>) {</span>
+<span class="code-line"><span class="code-property">entry</span>:</span>
+<span class="code-line">  <span class="code-keyword">br</span> <span class="code-type">i1</span> <span class="code-variable">%cond</span>, <span class="code-keyword">label</span> <span class="code-property">%if.then</span>, <span class="code-keyword">label</span> <span class="code-property">%if.else</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-property">if.then</span>:</span>
+<span class="code-line">  <span class="code-keyword">br</span> <span class="code-keyword">label</span> <span class="code-property">%merge</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-property">if.else</span>:</span>
+<span class="code-line">  <span class="code-keyword">br</span> <span class="code-keyword">label</span> <span class="code-property">%merge</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-property">merge</span>:</span>
+<span class="code-line">  <span class="code-variable">%x</span> = <span class="code-keyword">phi</span> <span class="code-type">i32</span> [ <span class="code-variable">%a</span>, <span class="code-property">%if.then</span> ], [ <span class="code-variable">%b</span>, <span class="code-property">%if.else</span> ]</span>
+<span class="code-line">  <span class="code-keyword">ret</span> <span class="code-type">i32</span> <span class="code-variable">%x</span></span>
+<span class="code-line">}</span>
+</code></pre>
+        </div>
+        <div class="translation-english">
+          <span class="translation-label">PLAIN ENGLISH</span>
+          <div class="translation-lines">
+            <p class="tl"><strong><code>define i32 @ternary(i1 %cond, i32 %a, i32 %b)</code></strong><br>Define function "ternary". Takes a 1-bit boolean (%cond) and two 32-bit integers (%a and %b). Returns a 32-bit integer.</p>
+            <p class="tl"><strong><code>br i1 %cond, label %if.then, label %if.else</code></strong><br>Conditional branch: if %cond is true, jump to if.then; if false, jump to if.else. This splits control flow into two paths.</p>
+            <p class="tl"><strong><code>if.then: br label %merge</code></strong><br>The "true" branch: jump straight to merge. No extra computation needed here in this simple case.</p>
+            <p class="tl"><strong><code>if.else: br label %merge</code></strong><br>The "false" branch: also jumps to merge. Both branches converge at the same point.</p>
+            <p class="tl"><strong><code>%x = phi i32 [ %a, %if.then ], [ %b, %if.else ]</code></strong><br>PHI node: my value is %a if I came from if.then, or %b if I came from if.else. PHI merges two data-flow paths at a control-flow join point. This is the core of SSA.</p>
+            <p class="tl"><strong><code>ret i32 %x</code></strong><br>Return whichever value %x was assigned — the result of the ternary expression.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout callout-accent" style="margin-bottom: var(--space-4);">
+        <div class="callout-icon">&#127941;</div>
+        <div class="callout-content">
+          <strong class="callout-title">Interview Answer</strong>
+          <p>"A PHI node selects a value based on which predecessor basic block was executed last. It is required in SSA form because the same variable can be set on different branches — but SSA requires each variable to be defined exactly once. PHI is the solution."</p>
+        </div>
+      </div>
+
+      <div class="callout callout-info">
+        <div class="callout-icon">&#128161;</div>
+        <div class="callout-content">
+          <strong class="callout-title">Pro Tip</strong>
+          <p>If you see a PHI node in IR, you know there was a branch in the source code where multiple values converge. A loop back-edge always produces a PHI at the loop header — one operand is the initial value, the other is the updated value from the previous iteration.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Screen 3: Mock Interview Chat -->
+    <div class="screen animate-in">
+      <h2 class="screen-title">The Simulator: A Mock Interview</h2>
+
+      <p>Five questions. Real interview format. Read each answer carefully — notice how every response names the tier or theme first, then delivers the key concept, then adds one precise technical detail. That structure is what impresses interviewers.</p>
+
+      <div class="chat-window" id="module7-chat">
+        <div class="chat-messages">
+
+          <div class="chat-message" data-msg="0" data-sender="interviewer" style="display:none">
+            <div class="chat-avatar" style="background: var(--color-actor-1)">I</div>
+            <div class="chat-bubble">
+              <span class="chat-sender" style="color: var(--color-actor-1)">Interviewer</span>
+              <p>Walk me through what happens when I compile <code>int add(int a, int b) { return a + b; }</code> with Clang at <code>-O2</code>.</p>
+            </div>
+          </div>
+
+          <div class="chat-message" data-msg="1" data-sender="you" style="display:none">
+            <div class="chat-avatar" style="background: var(--color-actor-2)">Y</div>
+            <div class="chat-bubble">
+              <span class="chat-sender" style="color: var(--color-actor-2)">You &mdash; Prepared!</span>
+              <p>Three stages. <strong>Clang (Frontend):</strong> parses the C++, builds an AST, emits LLVM IR &mdash; <code>define i32 @add(i32 %a, i32 %b) { ... }</code>. <strong>LLVM Optimizer:</strong> runs O2 passes &mdash; InstCombine, GVN, inlining. <strong>X86 Backend:</strong> selects instructions, allocates registers, encodes to bytes. The binary is ready.</p>
+            </div>
+          </div>
+
+          <div class="chat-message" data-msg="2" data-sender="interviewer" style="display:none">
+            <div class="chat-avatar" style="background: var(--color-actor-1)">I</div>
+            <div class="chat-bubble">
+              <span class="chat-sender" style="color: var(--color-actor-1)">Interviewer</span>
+              <p>What is SSA form and why does LLVM use it?</p>
+            </div>
+          </div>
+
+          <div class="chat-message" data-msg="3" data-sender="you" style="display:none">
+            <div class="chat-avatar" style="background: var(--color-actor-2)">Y</div>
+            <div class="chat-bubble">
+              <span class="chat-sender" style="color: var(--color-actor-2)">You &mdash; Prepared!</span>
+              <p>Static Single Assignment: every variable is assigned exactly once. PHI nodes merge values at control-flow join points. SSA makes dataflow analysis O(n) &mdash; you just follow the single <span class="term" data-definition="In SSA form, a link from each definition of a variable to all its uses. Because SSA ensures each variable is defined exactly once, the def-use chain is a simple tree — easy to traverse for optimizations.">def-use chain</span>. The optimizer can reason about values without alias concerns.</p>
+            </div>
+          </div>
+
+          <div class="chat-message" data-msg="4" data-sender="interviewer" style="display:none">
+            <div class="chat-avatar" style="background: var(--color-actor-1)">I</div>
+            <div class="chat-bubble">
+              <span class="chat-sender" style="color: var(--color-actor-1)">Interviewer</span>
+              <p>What is the difference between the legacy PassManager and the new PassManager?</p>
+            </div>
+          </div>
+
+          <div class="chat-message" data-msg="5" data-sender="you" style="display:none">
+            <div class="chat-avatar" style="background: var(--color-actor-2)">Y</div>
+            <div class="chat-bubble">
+              <span class="chat-sender" style="color: var(--color-actor-2)">You &mdash; Prepared!</span>
+              <p>Old PassManager: virtual dispatch, no analysis caching, difficult to pipeline. New PassManager: template-based, type erasure, AnalysisManager caches analyses across passes, passes declare PreservedAnalyses to avoid recomputation. The new PassManager is what <code>-O2</code> runs today.</p>
+            </div>
+          </div>
+
+          <div class="chat-message" data-msg="6" data-sender="interviewer" style="display:none">
+            <div class="chat-avatar" style="background: var(--color-actor-1)">I</div>
+            <div class="chat-bubble">
+              <span class="chat-sender" style="color: var(--color-actor-1)">Interviewer</span>
+              <p>What is register spilling?</p>
+            </div>
+          </div>
+
+          <div class="chat-message" data-msg="7" data-sender="you" style="display:none">
+            <div class="chat-avatar" style="background: var(--color-actor-2)">Y</div>
+            <div class="chat-bubble">
+              <span class="chat-sender" style="color: var(--color-actor-2)">You &mdash; Prepared!</span>
+              <p>When the register allocator runs out of physical registers, it writes a value to the stack &mdash; that is a spill. It inserts a store before the last use and a load before the next use. Spilling is expensive (memory bandwidth), so allocators minimize it with heuristics like linear scan or <span class="term" data-definition="An algorithm for assigning colors (or registers) to nodes (or variables) in a graph such that no two adjacent nodes share a color. Register allocation reduces to graph coloring: two live values that overlap cannot share a register.">graph coloring</span>.</p>
+            </div>
+          </div>
+
+          <div class="chat-message" data-msg="8" data-sender="interviewer" style="display:none">
+            <div class="chat-avatar" style="background: var(--color-actor-1)">I</div>
+            <div class="chat-bubble">
+              <span class="chat-sender" style="color: var(--color-actor-1)">Interviewer</span>
+              <p>Excellent. You are hired.</p>
+            </div>
+          </div>
+
+        </div>
+        <div class="chat-typing" style="display:none">
+          <div class="chat-avatar" id="module7-chat-typing-avatar">?</div>
+          <div class="chat-typing-dots">
+            <span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span>
+          </div>
+        </div>
+        <div class="chat-controls">
+          <button class="btn chat-next-btn">Next Message</button>
+          <button class="btn chat-all-btn">Play All</button>
+          <button class="btn chat-reset-btn">Replay</button>
+          <span class="chat-progress"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Screen 4: The 15 Questions Cheat Sheet -->
+    <div class="screen animate-in">
+      <h2 class="screen-title">15 Questions. 5 Themes. All Answered.</h2>
+
+      <p>Use this as a rapid-review reference the night before an interview. Each row gives you the theme to anchor your answer, the exact question you may be asked, and the key concept that forms the core of a strong response.</p>
+
+      <div style="display: grid; grid-template-columns: auto 1fr 1fr; gap: var(--space-2); margin: var(--space-6) 0;">
+
+        <!-- Header -->
+        <div style="font-weight: 700; font-size: var(--text-xs); text-transform: uppercase; letter-spacing: 0.1em; color: var(--color-text-muted); padding: var(--space-2) var(--space-3);">Theme</div>
+        <div style="font-weight: 700; font-size: var(--text-xs); text-transform: uppercase; letter-spacing: 0.1em; color: var(--color-text-muted); padding: var(--space-2) var(--space-3);">Question</div>
+        <div style="font-weight: 700; font-size: var(--text-xs); text-transform: uppercase; letter-spacing: 0.1em; color: var(--color-text-muted); padding: var(--space-2) var(--space-3);">Key Concept</div>
+
+        <!-- Row 1 -->
+        <div style="padding: var(--space-2) var(--space-3); background: #e8f4f8; border-radius: 4px; font-size: var(--text-xs); font-weight: 700; color: #2A7B9B; white-space: nowrap; align-self: center;">T1</div>
+        <div style="padding: var(--space-2) var(--space-3); font-size: var(--text-sm); border-bottom: 1px solid var(--color-border-light);">What is LLVM?</div>
+        <div style="padding: var(--space-2) var(--space-3); font-size: var(--text-sm); color: var(--color-text-secondary); border-bottom: 1px solid var(--color-border-light);">3-tier compiler infrastructure; IR as the universal language between frontends and backends</div>
+
+        <!-- Row 2 -->
+        <div style="padding: var(--space-2) var(--space-3); background: #e8f4f8; border-radius: 4px; font-size: var(--text-xs); font-weight: 700; color: #2A7B9B; white-space: nowrap; align-self: center;">T1</div>
+        <div style="padding: var(--space-2) var(--space-3); font-size: var(--text-sm); border-bottom: 1px solid var(--color-border-light);">Why separate Frontend, Optimizer, and Backend?</div>
+        <div style="padding: var(--space-2) var(--space-3); font-size: var(--text-sm); color: var(--color-text-secondary); border-bottom: 1px solid var(--color-border-light);">Language semantics stay in the frontend; the target-neutral optimizer works identically for all languages</div>
+
+        <!-- Row 3 -->
+        <div style="padding: var(--space-2) var(--space-3); background: #fef9e7; border-radius: 4px; font-size: var(--text-xs); font-weight: 700; color: #b7860b; white-space: nowrap; align-self: center;">T2</div>
+        <div style="padding: var(--space-2) var(--space-3); font-size: var(--text-sm); border-bottom: 1px solid var(--color-border-light);">What is LLVM IR?</div>
+        <div style="padding: var(--space-2) var(--space-3); font-size: var(--text-sm); color: var(--color-text-secondary); border-bottom: 1px solid var(--color-border-light);">Typed, SSA-form, target-independent text representation; the shared language every frontend emits</div>
+
+        <!-- Row 4 -->
+        <div style="padding: var(--space-2) var(--space-3); background: #fef9e7; border-radius: 4px; font-size: var(--text-xs); font-weight: 700; color: #b7860b; white-space: nowrap; align-self: center;">T2</div>
+        <div style="padding: var(--space-2) var(--space-3); font-size: var(--text-sm); border-bottom: 1px solid var(--color-border-light);">What is SSA form?</div>
+        <div style="padding: var(--space-2) var(--space-3); font-size: var(--text-sm); color: var(--color-text-secondary); border-bottom: 1px solid var(--color-border-light);">Every variable assigned exactly once; PHI nodes merge at join points; enables O(n) dataflow analysis</div>
+
+        <!-- Row 5 -->
+        <div style="padding: var(--space-2) var(--space-3); background: #fef9e7; border-radius: 4px; font-size: var(--text-xs); font-weight: 700; color: #b7860b; white-space: nowrap; align-self: center;">T2</div>
+        <div style="padding: var(--space-2) var(--space-3); font-size: var(--text-sm); border-bottom: 1px solid var(--color-border-light);">What is a PHI node?</div>
+        <div style="padding: var(--space-2) var(--space-3); font-size: var(--text-sm); color: var(--color-text-secondary); border-bottom: 1px solid var(--color-border-light);">Selects value based on predecessor basic block; SSA solution for merging values from multiple branches</div>
+
+        <!-- Row 6 -->
+        <div style="padding: var(--space-2) var(--space-3); background: #fef9e7; border-radius: 4px; font-size: var(--text-xs); font-weight: 700; color: #b7860b; white-space: nowrap; align-self: center;">T2</div>
+        <div style="padding: var(--space-2) var(--space-3); font-size: var(--text-sm); border-bottom: 1px solid var(--color-border-light);">What are the IR types <code>i1</code>, <code>i32</code>, <code>ptr</code>?</div>
+        <div style="padding: var(--space-2) var(--space-3); font-size: var(--text-sm); color: var(--color-text-secondary); border-bottom: 1px solid var(--color-border-light);"><code>i1</code> = 1-bit bool; <code>i32</code> = 32-bit int; <code>ptr</code> = opaque pointer (post-LLVM 15); <code>void</code> = no return value</div>
+
+        <!-- Row 7 -->
+        <div style="padding: var(--space-2) var(--space-3); background: #eaf5ea; border-radius: 4px; font-size: var(--text-xs); font-weight: 700; color: #2d6a2d; white-space: nowrap; align-self: center;">T3</div>
+        <div style="padding: var(--space-2) var(--space-3); font-size: var(--text-sm); border-bottom: 1px solid var(--color-border-light);">FunctionPass vs ModulePass?</div>
+        <div style="padding: var(--space-2) var(--space-3); font-size: var(--text-sm); color: var(--color-text-secondary); border-bottom: 1px solid var(--color-border-light);">FunctionPass sees one function; ModulePass sees all functions (needed for <span class="term" data-definition="Analysis or optimization that works across function boundaries. Example: inlining (replacing a call with the function body) or detecting that a function never modifies a global variable.">inter-procedural</span> analysis like inlining)</div>
+
+        <!-- Row 8 -->
+        <div style="padding: var(--space-2) var(--space-3); background: #eaf5ea; border-radius: 4px; font-size: var(--text-xs); font-weight: 700; color: #2d6a2d; white-space: nowrap; align-self: center;">T3</div>
+        <div style="padding: var(--space-2) var(--space-3); font-size: var(--text-sm); border-bottom: 1px solid var(--color-border-light);">What are PreservedAnalyses?</div>
+        <div style="padding: var(--space-2) var(--space-3); font-size: var(--text-sm); color: var(--color-text-secondary); border-bottom: 1px solid var(--color-border-light);">The set of analyses a pass promises it did not invalidate; lets the AnalysisManager skip recomputation after each pass</div>
+
+        <!-- Row 9 -->
+        <div style="padding: var(--space-2) var(--space-3); background: #eaf5ea; border-radius: 4px; font-size: var(--text-xs); font-weight: 700; color: #2d6a2d; white-space: nowrap; align-self: center;">T3</div>
+        <div style="padding: var(--space-2) var(--space-3); font-size: var(--text-sm); border-bottom: 1px solid var(--color-border-light);">Old PassManager vs New PassManager?</div>
+        <div style="padding: var(--space-2) var(--space-3); font-size: var(--text-sm); color: var(--color-text-secondary); border-bottom: 1px solid var(--color-border-light);">Old: virtual dispatch, no caching. New: templates, type erasure, AnalysisManager caches results, PreservedAnalyses avoids recomputation</div>
+
+        <!-- Row 10 -->
+        <div style="padding: var(--space-2) var(--space-3); background: #eaf5ea; border-radius: 4px; font-size: var(--text-xs); font-weight: 700; color: #2d6a2d; white-space: nowrap; align-self: center;">T3</div>
+        <div style="padding: var(--space-2) var(--space-3); font-size: var(--text-sm); border-bottom: 1px solid var(--color-border-light);">What does InstCombine do?</div>
+        <div style="padding: var(--space-2) var(--space-3); font-size: var(--text-sm); color: var(--color-text-secondary); border-bottom: 1px solid var(--color-border-light);">Algebraic IR simplifications: <code>x+0&#8594;x</code>, <code>x-x&#8594;0</code>; uses a worklist; fires early in the pipeline to canonicalize frontend output</div>
+
+        <!-- Row 11 -->
+        <div style="padding: var(--space-2) var(--space-3); background: #fdf0ed; border-radius: 4px; font-size: var(--text-xs); font-weight: 700; color: #c0392b; white-space: nowrap; align-self: center;">T4</div>
+        <div style="padding: var(--space-2) var(--space-3); font-size: var(--text-sm); border-bottom: 1px solid var(--color-border-light);">What is instruction selection?</div>
+        <div style="padding: var(--space-2) var(--space-3); font-size: var(--text-sm); color: var(--color-text-secondary); border-bottom: 1px solid var(--color-border-light);">Mapping IR operations to target machine instructions via SelectionDAG pattern matching against <code>.td</code> tablegen files</div>
+
+        <!-- Row 12 -->
+        <div style="padding: var(--space-2) var(--space-3); background: #fdf0ed; border-radius: 4px; font-size: var(--text-xs); font-weight: 700; color: #c0392b; white-space: nowrap; align-self: center;">T4</div>
+        <div style="padding: var(--space-2) var(--space-3); font-size: var(--text-sm); border-bottom: 1px solid var(--color-border-light);">What is register allocation?</div>
+        <div style="padding: var(--space-2) var(--space-3); font-size: var(--text-sm); color: var(--color-text-secondary); border-bottom: 1px solid var(--color-border-light);">Assigning virtual registers (unlimited) to physical CPU registers (limited); reduces to the graph-coloring problem</div>
+
+        <!-- Row 13 -->
+        <div style="padding: var(--space-2) var(--space-3); background: #fdf0ed; border-radius: 4px; font-size: var(--text-xs); font-weight: 700; color: #c0392b; white-space: nowrap; align-self: center;">T4</div>
+        <div style="padding: var(--space-2) var(--space-3); font-size: var(--text-sm); border-bottom: 1px solid var(--color-border-light);">What is register spilling?</div>
+        <div style="padding: var(--space-2) var(--space-3); font-size: var(--text-sm); color: var(--color-text-secondary); border-bottom: 1px solid var(--color-border-light);">Writing a register value to the stack when out of physical regs; a load is inserted before the next use; expensive — allocators minimize it</div>
+
+        <!-- Row 14 -->
+        <div style="padding: var(--space-2) var(--space-3); background: #fdf0ed; border-radius: 4px; font-size: var(--text-xs); font-weight: 700; color: #c0392b; white-space: nowrap; align-self: center;">T4</div>
+        <div style="padding: var(--space-2) var(--space-3); font-size: var(--text-sm); border-bottom: 1px solid var(--color-border-light);">How do you add a new LLVM target?</div>
+        <div style="padding: var(--space-2) var(--space-3); font-size: var(--text-sm); color: var(--color-text-secondary); border-bottom: 1px solid var(--color-border-light);">TargetMachine + InstrInfo.td + RegisterInfo.td + ISelLowering + AsmPrinter — each file describes a different aspect of the target</div>
+
+        <!-- Row 15 -->
+        <div style="padding: var(--space-2) var(--space-3); background: #f0f3f4; border-radius: 4px; font-size: var(--text-xs); font-weight: 700; color: #5d6d7e; white-space: nowrap; align-self: center;">T5</div>
+        <div style="padding: var(--space-2) var(--space-3); font-size: var(--text-sm);">How do you debug a wrong-code pass?</div>
+        <div style="padding: var(--space-2) var(--space-3); font-size: var(--text-sm); color: var(--color-text-secondary);"><span class="term" data-definition="A debugging technique: divide the problem space in half, test the midpoint, eliminate half based on the result, repeat. For pass pipelines: run the first half of passes, check if the bug appears. If yes, bisect the first half. If no, bisect the second half.">Bisect</span> with <code>opt --passes=</code>; use <code>--print-after-all</code> to see IR at every step; minimize reproducer with <code>llvm-reduce</code></div>
+
+      </div>
+    </div>
+
+    <!-- Screen 5: CLI Toolbelt + Quiz -->
+    <div class="screen animate-in">
+      <h2 class="screen-title">Your LLVM Toolbelt</h2>
+
+      <p>Six commands you will reach for on your first day working with LLVM — whether debugging a miscompilation, reading IR, or measuring pass impact.</p>
+
+      <div class="step-cards">
+        <div class="step-card">
+          <div class="step-num">1</div>
+          <div class="step-body">
+            <strong><code>clang -emit-llvm -S -o out.ll in.cpp</code></strong>
+            <p>Generate human-readable LLVM IR from C++. Read <code>out.ll</code> to see exactly what the frontend produced before any optimization runs.</p>
+          </div>
+        </div>
+        <div class="step-card">
+          <div class="step-num">2</div>
+          <div class="step-body">
+            <strong><code>opt -passes="instcombine,gvn" in.ll -S</code></strong>
+            <p>Run specific passes on IR and print the result. Use this to test individual passes in isolation and confirm they transform what you expect.</p>
+          </div>
+        </div>
+        <div class="step-card">
+          <div class="step-num">3</div>
+          <div class="step-body">
+            <strong><code>opt --print-after-all in.ll -S</code></strong>
+            <p>Print the full IR after every pass in the pipeline. Use to find exactly which pass changes — or breaks — the IR. Essential for <span class="term" data-definition="A bug where the compiler produces code that computes the wrong answer — not a crash, but incorrect behavior. Caused by incorrect optimizations or code generation. Hard to find because the C++ source looks correct.">miscompilation</span> debugging.</p>
+          </div>
+        </div>
+        <div class="step-card">
+          <div class="step-num">4</div>
+          <div class="step-body">
+            <strong><code>llvm-reduce --test=./crash.sh in.ll</code></strong>
+            <p>Reduce a crash-reproducing IR file to the minimal reproducer. Give it a shell script that exits 0 when the bug is present. <span class="term" data-definition="An LLVM tool that takes a crash-reproducing IR file and a test script, then automatically removes IR constructs that are not required to reproduce the crash. Produces the smallest possible reproducer.">llvm-reduce</span> does the rest. Essential for filing bug reports.</p>
+          </div>
+        </div>
+        <div class="step-card">
+          <div class="step-num">5</div>
+          <div class="step-body">
+            <strong><code>clang -fsanitize=address ./main.cpp</code></strong>
+            <p>Compile with AddressSanitizer. All memory accesses are instrumented at compile time; buffer overflows and use-after-free are caught at runtime with precise stack traces.</p>
+          </div>
+        </div>
+        <div class="step-card">
+          <div class="step-num">6</div>
+          <div class="step-body">
+            <strong><code>clang -fuse-ld=lld main.cpp</code></strong>
+            <p>Use LLD (the LLVM linker) instead of the system linker. Dramatically faster for large projects — LLD links the full Clang+LLVM codebase in seconds rather than minutes.</p>
+          </div>
+        </div>
+      </div>
+
+      <h2 class="screen-title" style="margin-top: var(--space-12);">Final Assessment: Mock Interview Round</h2>
+
+      <p>Five questions. Real interview framing. Each question has exactly one best answer — the one that demonstrates you know the architecture, not just the vocabulary.</p>
+
+      <div class="quiz-container" id="quiz-module7">
+
+        <!-- Q1 -->
+        <div class="quiz-question-block"
+             data-correct="option-b"
+             data-explanation-right="Correct! This answer hits all three tiers precisely: Frontend (Clang parses C++ and emits IR), Optimizer (runs passes like InstCombine and GVN at -O2), Backend (instruction selection and register allocation produce machine code). That structure is exactly what interviewers are testing for."
+             data-explanation-wrong="Not quite. A complete answer must name all three stages: Frontend (Clang emits IR), Optimizer (runs passes), and Backend (generates machine code). Knowing the 3-tier structure is the core of Theme 1.">
+          <h3 class="quiz-question">Interviewer: Walk me through compiling <code>int add(int a, int b) { return a+b; }</code>. A complete answer names all three compilation stages. Which answer is best?</h3>
+          <div class="quiz-options">
+            <button class="quiz-option" data-value="option-a" onclick="selectOption(this)">
+              <div class="quiz-option-radio"></div>
+              <span>"Clang parses it and the CPU runs it"</span>
+            </button>
+            <button class="quiz-option" data-value="option-b" onclick="selectOption(this)">
+              <div class="quiz-option-radio"></div>
+              <span>"Clang emits IR, the optimizer runs passes like InstCombine and GVN, and the backend generates machine code through instruction selection and register allocation"</span>
+            </button>
+            <button class="quiz-option" data-value="option-c" onclick="selectOption(this)">
+              <div class="quiz-option-radio"></div>
+              <span>"The assembler converts C++ to binary"</span>
+            </button>
+            <button class="quiz-option" data-value="option-d" onclick="selectOption(this)">
+              <div class="quiz-option-radio"></div>
+              <span>"GCC compiles it to x86"</span>
+            </button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <!-- Q2 -->
+        <div class="quiz-question-block"
+             data-correct="option-c"
+             data-explanation-right="Correct! PHI nodes appear exactly where SSA needs to merge values from multiple predecessors. This always corresponds to a conditional branch (if/else, ternary, or loop) in the source. Two branches both set a variable to different values, and the PHI selects between them based on which branch was taken."
+             data-explanation-wrong="Not quite. A PHI node signals a control-flow merge point — two branches each produce a different value for the same variable, and the PHI node chooses which one to use based on which predecessor block was executed.">
+          <h3 class="quiz-question">Interviewer: You see <code>%x = phi i32 [ %a, %if.then ], [ %b, %if.else ]</code> in IR. What does this tell you about the C++ source code?</h3>
+          <div class="quiz-options">
+            <button class="quiz-option" data-value="option-a" onclick="selectOption(this)">
+              <div class="quiz-option-radio"></div>
+              <span>There is a function call at this point in the code</span>
+            </button>
+            <button class="quiz-option" data-value="option-b" onclick="selectOption(this)">
+              <div class="quiz-option-radio"></div>
+              <span>There is a variable declaration with no initializer</span>
+            </button>
+            <button class="quiz-option" data-value="option-c" onclick="selectOption(this)">
+              <div class="quiz-option-radio"></div>
+              <span>There is a control-flow merge: two branches each set the variable to a different value, and this PHI chooses based on which branch was taken</span>
+            </button>
+            <button class="quiz-option" data-value="option-d" onclick="selectOption(this)">
+              <div class="quiz-option-radio"></div>
+              <span>There is a loop unrolling artifact left by the optimizer</span>
+            </button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <!-- Q3 -->
+        <div class="quiz-question-block"
+             data-correct="option-c"
+             data-explanation-right="Correct! InstCombine handles algebraic simplifications: x+0 to x, x*1 to x, x-x to 0, and hundreds of other patterns. It runs on a worklist and fires early in the optimization pipeline to canonicalize whatever the frontend emitted. GVN removes redundant computations; DCE removes dead code — neither does algebraic folding."
+             data-explanation-wrong="Not quite. InstCombine is the LLVM pass for algebraic IR simplifications like x+0 to x. GVN handles redundant computation elimination; DCE removes unreachable or unused code. They are different passes with different jobs.">
+          <h3 class="quiz-question">Interviewer: Which LLVM pass simplifies <code>x + 0</code> to <code>x</code> in the IR?</h3>
+          <div class="quiz-options">
+            <button class="quiz-option" data-value="option-a" onclick="selectOption(this)">
+              <div class="quiz-option-radio"></div>
+              <span>GVN (Global Value Numbering)</span>
+            </button>
+            <button class="quiz-option" data-value="option-b" onclick="selectOption(this)">
+              <div class="quiz-option-radio"></div>
+              <span>DCE (Dead Code Elimination)</span>
+            </button>
+            <button class="quiz-option" data-value="option-c" onclick="selectOption(this)">
+              <div class="quiz-option-radio"></div>
+              <span>InstCombine</span>
+            </button>
+            <button class="quiz-option" data-value="option-d" onclick="selectOption(this)">
+              <div class="quiz-option-radio"></div>
+              <span>LoopVectorize</span>
+            </button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <!-- Q4 -->
+        <div class="quiz-question-block"
+             data-correct="option-b"
+             data-explanation-right="Correct! Binary search on the pass pipeline is the standard technique. Run the first half of passes, check if the wrong-code output appears, then bisect again. --print-after-all shows IR at every step so you can diff before and after each pass. Once you have isolated the pass, use llvm-reduce to minimize the reproducing IR to the smallest possible test case."
+             data-explanation-wrong="Not quite. The standard approach is to bisect the pass pipeline using opt with individual or grouped passes, then print IR after each pass with --print-after-all to find the exact transformation that introduces the wrong behavior. Rewriting in -O0 or adding printfs only tests the source, not the optimization.">
+          <h3 class="quiz-question">Interviewer: How would you isolate which LLVM pass introduces a wrong-code bug?</h3>
+          <div class="quiz-options">
+            <button class="quiz-option" data-value="option-a" onclick="selectOption(this)">
+              <div class="quiz-option-radio"></div>
+              <span>Recompile everything with -O0 and diff the output</span>
+            </button>
+            <button class="quiz-option" data-value="option-b" onclick="selectOption(this)">
+              <div class="quiz-option-radio"></div>
+              <span>Use <code>opt --passes=pass1</code> to run one pass at a time, <code>--print-after-all</code> to print IR after every pass, and bisect the pipeline until the output changes; then use <code>llvm-reduce</code> to minimize the reproducer</span>
+            </button>
+            <button class="quiz-option" data-value="option-c" onclick="selectOption(this)">
+              <div class="quiz-option-radio"></div>
+              <span>Add printf statements to the C++ source to trace execution</span>
+            </button>
+            <button class="quiz-option" data-value="option-d" onclick="selectOption(this)">
+              <div class="quiz-option-radio"></div>
+              <span>Rebuild all of LLVM in debug mode and run under GDB</span>
+            </button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <!-- Q5 -->
+        <div class="quiz-question-block"
+             data-correct="option-b"
+             data-explanation-right="Correct! opt is the standalone IR optimizer. It takes .ll or .bc input and runs optimizer passes — but it does not parse C++ and does not run the backend. clang -O2 does the full pipeline: parse C++ into an AST, lower to IR, optimize with the same passes opt uses, then run the backend (instruction selection, register allocation, encoding). opt is useful for testing optimizer passes in isolation without the noise of frontend or backend stages."
+             data-explanation-wrong="Not quite. opt runs only the IR-level optimizer passes on IR input. clang -O2 does the full compilation: Frontend (parsing C++ and emitting IR) + Optimizer (same passes as opt) + Backend (instruction selection, register allocation, machine code encoding). They share the optimizer, but clang does much more.">
+          <h3 class="quiz-question">Interviewer: What is the difference between <code>opt -O2 input.ll</code> and <code>clang -O2 input.cpp</code>?</h3>
+          <div class="quiz-options">
+            <button class="quiz-option" data-value="option-a" onclick="selectOption(this)">
+              <div class="quiz-option-radio"></div>
+              <span>They are identical — both run the same full pipeline</span>
+            </button>
+            <button class="quiz-option" data-value="option-b" onclick="selectOption(this)">
+              <div class="quiz-option-radio"></div>
+              <span><code>opt</code> runs only the IR-level optimizer passes; <code>clang -O2</code> also runs the Clang frontend (parsing, type-checking, AST-to-IR) and the backend (instruction selection, register allocation, encoding)</span>
+            </button>
+            <button class="quiz-option" data-value="option-c" onclick="selectOption(this)">
+              <div class="quiz-option-radio"></div>
+              <span><code>clang -O2</code> uses GCC under the hood for the actual optimization</span>
+            </button>
+            <button class="quiz-option" data-value="option-d" onclick="selectOption(this)">
+              <div class="quiz-option-radio"></div>
+              <span><code>opt</code> uses a different optimizer than clang, so results may differ</span>
+            </button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <button class="quiz-check-btn" onclick="checkQuiz('quiz-module7')">Check Answers</button>
+        <button class="quiz-reset-btn" onclick="resetQuiz('quiz-module7')">Try Again</button>
+      </div>
+
+      <div style="text-align: center; padding: var(--space-12) var(--space-8); background: var(--color-accent-light); border-radius: var(--radius-lg); margin-top: var(--space-10);">
+        <h3 style="font-family: var(--font-display); font-size: var(--text-2xl); color: var(--color-accent); margin-bottom: var(--space-4);">You Have Seen LLVM End-to-End.</h3>
+        <p style="color: var(--color-text-secondary); font-size: var(--text-lg); max-width: 600px; margin: 0 auto var(--space-6);">
+          Frontend &#8594; IR &#8594; Optimizer &#8594; Backend &#8594; Ecosystem. Now run <code style="background: var(--color-bg-code); color: #CDD6F4; padding: 2px 8px; border-radius: 4px;">clang -emit-llvm -S -o out.ll your_file.cpp</code> and read the IR you just generated. The machinery is no longer a black box.
+        </p>
+        <p style="color: var(--color-text-muted); font-size: var(--text-sm);">Course complete &middot; 7 modules &middot; LLVM from first principles</p>
+      </div>
+
+    </div>
+
+  </div>
+</section>
